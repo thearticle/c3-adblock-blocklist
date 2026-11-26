@@ -1,0 +1,13 @@
+# C3 AdBlock blocklist
+
+The stable download is https://raw.githubusercontent.com/thearticle/c3-adblock-blocklist/main/blocklist.bin
+
+This ESP32-C3 image contains 250,002 sorted 40-bit FNV-1a entries (1,250,010 bytes). It combines the existing baseline with corroborated entries from HaGeZi, AdGuard DNS Filter, StevenBlack, and EasyList, plus two public tracker additions. Device-specific custom rules are managed separately on the device.
+
+To publish a revision, replace blocklist.bin on main with a validated C3 AdBlock binary. Keep it within the flash budget. C3 AdBlock can poll the same URL on its configured interval.
+
+Sources:
+- https://github.com/hagezi/dns-blocklists
+- https://github.com/AdguardTeam/AdGuardSDNSFilter
+- https://github.com/StevenBlack/hosts
+- https://github.com/easylist/easylist
