@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C3 AdBlock · Family Setup Guide</title>
+<meta name="description" content="Install C3 AdBlock and configure DHCP reservations on your home router.">
+<style>
+:root{color-scheme:dark;--bg:#0b130f;--panel:#141f18;--line:#2d4033;--text:#e9f2e8;--muted:#bdcdc0;--lime:#c2fa78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.65 system-ui,sans-serif}main{max-width:54rem;margin:auto;padding:2rem 1.15rem 4rem}header{margin:1.5rem 0 2rem}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(2.5rem,7vw,4.5rem);margin:.25em 0}h2{font-size:1.65rem;margin:.2em 0 .55em}p{margin:.55rem 0 1rem}a{color:var(--lime);text-underline-offset:.25em}.label,code{font-family:ui-monospace,monospace}.label{color:var(--lime);font-weight:700}code{overflow-wrap:anywhere;color:var(--lime)}nav{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.25rem}nav a{padding:.25rem .65rem;border:1px solid var(--line);border-radius:.3rem}section{background:var(--panel);border:1px solid var(--line);border-radius:.65rem;padding:clamp(1rem,4vw,1.7rem);margin:1rem 0;scroll-margin-top:1rem}ol,ul{padding-left:1.35rem}li+li{margin-top:.55rem}aside{border-left:3px solid var(--lime);padding:.1rem .8rem;color:var(--muted)}footer{color:var(--muted);margin-top:1.75rem}a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+</style>
+<main>
+<header><div class="label">C3 ADBLOCK / HOME NETWORK</div><h1>Family setup guide</h1><p>Flash a blank ESP32-C3, find it on Wi-Fi, and give it a stable address before switching your household DNS.</p>
+<nav aria-label="Guide sections"><a href="#install">Install</a><a href="#ipv4">IPv4 binding</a><a href="#ipv6">IPv6</a><a href="#verify">Test &amp; roll back</a></nav></header>
+<section id="install"><h2>Install the board</h2>
+<ol><li>Plug one blank <strong>4 MB ESP32-C3</strong> into Windows with a USB data cable. Run the privately supplied <code>C3-AdBlock-Setup.exe</code> and wait for <strong>Install complete</strong>.</li>
+<li>Record the <strong>Wi-Fi MAC</strong> and the unique <code>c3adblock-XXXXXX.local</code> hostname shown by the installer.</li>
+<li>Join the board's <code>C3-AdBlock-XXXX</code> Wi-Fi network and open <a href="http://192.168.4.1/">192.168.4.1</a>. Select the home's <strong>2.4 GHz</strong> Wi-Fi and enter its password in the setup portal.</li>
+<li>After the board restarts, return to home Wi-Fi. Press <strong>Enter</strong> in the installer to find the IP or open the printed hostname. If discovery fails, match the printed MAC in the router's DHCP lease table.</li></ol>
+<aside>The installer and its companion <code>Board login.txt</code> contain admin credentials. Keep both private. Each copy of the installer uses the same passwords across boards flashed with that copy.</aside></section>
+<section id="ipv4"><h2>Reserve an IPv4 address</h2>
+<p>For IndiHome, Biznet, and MyRepublic, configure the router that provides <strong>LAN DHCP</strong>. On Windows, <code>ipconfig /all</code> shows it under <strong>DHCP Server</strong> for the active adapter. If a separate router or mesh handles DHCP, use its settings.</p>
+<ol><li>On the tested ZTE F672Y, open <strong>Local Network → LAN → IPv4 → DHCP Binding</strong>. On other routers, look for <strong>Address Reservation</strong>, <strong>Static DHCP</strong>, or <strong>DHCP Binding</strong>.</li><li>Confirm the board's current IPv4 belongs to its printed MAC in the lease table. Add or edit the entry for that MAC and reserve the current IPv4. Save the entry.</li><li>Power-cycle only the board and confirm its dashboard opens at the same IP. Use a stable 5 V USB power source.</li></ol></section>
+<section id="ipv6"><h2>Check IPv6 DNS</h2>
+<p><strong>This firmware needs only an IPv4 reservation.</strong> It can answer AAAA lookups for IPv6 destinations over IPv4.</p>
+<ul><li>Under <strong>LAN → IPv6</strong>, look for DNS advertised by <strong>Router Advertisements (RDNSS)</strong> or <strong>DHCPv6</strong>. If the router advertises a separate IPv6 resolver, clients can send queries there and bypass C3 AdBlock.</li><li>Keep IPv6 connectivity enabled. If IPv6 DNS filtering is needed, use an IPv6-capable filtering resolver.</li><li>For other devices that support stateful DHCPv6, use the actual DUID from the router's IPv6 lease table if the router offers IPv6 reservations. A Wi-Fi MAC alone is insufficient to identify the DUID.</li></ul>
+<p><a href="https://www.rfc-editor.org/info/rfc8106/">RDNSS reference</a> · <a href="https://www.rfc-editor.org/info/rfc9915/">DHCPv6 reference</a></p></section>
+<section id="verify"><h2>Test, then switch household DNS</h2>
+<ol><li>On a test PC, run <code>nslookup -type=A example.com BOARD_IP</code> and <code>nslookup -type=A ads.youtube.com BOARD_IP</code>. Replace <code>BOARD_IP</code> with the reserved address. The first should return a normal address and the second should return <code>0.0.0.0</code>.</li>
+<li>In the board dashboard, open <strong>Settings → Remote blocklist updates → Fetch now</strong>. The installer preloads the <a href="https://github.com/thearticle/c3-adblock-blocklist">GitHub blocklist</a> and checks it every 24 hours of uptime.</li>
+<li>Record the original LAN DNS settings. Change <strong>LAN DHCP Primary DNS</strong> to the reserved IPv4. On the tested ZTE, set <strong>ISP DNS</strong> off and apply the DHCP Server settings. Reconnect one client and confirm its queries appear on the dashboard.</li></ol>
+<aside>If LAN DNS is locked, use per-device DNS on supported clients or ask your ISP about LAN DHCP DNS controls. If the board goes offline and household DNS stops working, restore the original LAN DNS settings and reconnect clients.</aside></section>
+<footer><a href="https://github.com/thearticle/c3-adblock-blocklist">Blocklist repository</a></footer>
+</main>
+</html>
