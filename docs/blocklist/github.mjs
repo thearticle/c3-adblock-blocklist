@@ -55,6 +55,13 @@ export async function loadRepository() {
   return {bytes, edits, head, tree};
 }
 
+export async function loadBlocklistUpdate(head) {
+  const commits = await request('/commits?path=' + binaryPath + '&per_page=1&sha=' + encodeURIComponent(head));
+  const value = commits[0]?.commit?.committer?.date;
+  if (!value || Number.isNaN(Date.parse(value))) throw new Error('Blocklist update date unavailable.');
+  return value;
+}
+
 export async function publishRepository(snapshot, bytes, edits, token) {
   const latest = await request('/git/ref/heads/main', {token});
   if (latest.object.sha !== snapshot.head) throw new Error('GitHub changed since this list was loaded. Reload and reapply the edits.');

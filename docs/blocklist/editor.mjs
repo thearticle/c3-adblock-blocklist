@@ -1,4 +1,5 @@
-import {capacity, domainName, hashDomain, sourceDomains, decodeBlocklist, encodeBlocklist, parentMatch, updateEntries} from './blocklist-core.mjs';
+import {loadSourceNames} from './source-names.mjs';
+import {capacity, domainName, hashDomain, decodeBlocklist, encodeBlocklist, parentMatch, updateEntries} from './blocklist-core.mjs';
 import {loadRepository, publishRepository} from './github.mjs';
 
 const $ = id => document.getElementById(id);
@@ -14,13 +15,6 @@ let filtered = [];
 let page = 0;
 let searchTimer;
 const pageSize = 200;
-const sources = [
-  'https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi-onlydomains.txt',
-  'https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt',
-  'https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts',
-  'https://raw.githubusercontent.com/easylist/easylist/master/easylist/easylist_adservers.txt',
-];
-
 function message(id, text, error = false) {
   $(id).textContent = text;
   $(id).classList.toggle('error', error);
@@ -101,30 +95,9 @@ async function matchNames() {
   $('match-names').disabled = true;
   message('name-status', 'Matching names from public sources…');
   try {
-    const feeds = await Promise.allSettled(sources.map(async url => {
-      const response = await fetch(url, {credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(15000)});
-      if (!response.ok) throw new Error('Source unavailable');
-      return response.text();
-    }));
-    const matched = new Map();
-    const ambiguous = new Set();
-    for (const feed of feeds) {
-      if (feed.status !== 'fulfilled') continue;
-      for (const name of sourceDomains(feed.value)) {
-        const hash = hashDomain(name);
-        if (!hashes.has(hash) || ambiguous.has(hash)) continue;
-        if (matched.has(hash) && matched.get(hash) !== name) {
-          matched.delete(hash);
-          ambiguous.add(hash);
-        } else {
-          matched.set(hash, name);
-        }
-      }
-    }
-    if (!feeds.some(feed => feed.status === 'fulfilled')) throw new Error('Sources are unavailable.');
+    const {matched, available, total} = await loadSourceNames(hashes);
     sourceNames = matched;
     rebuildDirectory();
-    const available = feeds.filter(feed => feed.status === 'fulfilled').length;
     message('name-status', matched.size.toLocaleString() + ' names matched from ' + available + ' of ' + feeds.length +
       ' sources. Remaining entries are shown as hashes.');
   } catch {
