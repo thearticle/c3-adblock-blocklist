@@ -13,3 +13,16 @@ Sources:
 - https://github.com/easylist/easylist
 
 [Blocklist editor](https://thearticle.github.io/c3-adblock-blocklist/blocklist/) — check domains and stage additions, removals, or replacements. Publishing uses a fine-grained GitHub token with Contents read and write for this repository. The editor commits the binary and the named edits together on main.
+
+## Indonesia-first pilot
+
+The pilot preserves the production baseline and adds three domains from the
+[ABPindo DNS domain feed](https://github.com/ABPindo/indonesianadblockrules).
+The reviewed AdGuard DNS candidates for mobile ad networks and Spotify ad
+measurement were already covered by the baseline. The pilot adds no Threads rules.
+
+The binary has 250,005 sorted 40-bit entries and is 1,250,025 bytes. Compare
+on one Android phone before switching the family feed. Check Indonesian
+websites and apps, Play Store and Google sign-in, Spotify playback, and
+the Threads feed. Use the blocklist upload on a test ESP32 or select the
+pilot raw URL as a custom update source.
