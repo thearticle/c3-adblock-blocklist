@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>C3 AdBlock · Blocklist editor</title>
+<style>
+:root{color-scheme:dark;--ink:#080d08;--panel:#111a0f;--line:#364e26;--lime:#baff56;--text:#e7f3da;--muted:#a0b38c;--warn:#ffc4b6}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font:15px/1.5 "Courier New",monospace}
+main{max-width:800px;padding:20px 16px;margin:auto}a{color:var(--lime)}h1{font-size:clamp(22px,5vw,31px);color:var(--lime);margin:12px 0}.intro{margin:0 0 16px}p{color:var(--muted)}section{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:14px;margin:12px 0}h2{font-size:17px;margin:0 0 10px}
+form,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:end}label{display:grid;gap:4px;flex:1 1 180px}
+input,button,select{font:inherit;min-height:42px;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-width:0}
+button{color:var(--lime);cursor:pointer}button.primary{background:var(--lime);color:var(--ink);font-weight:bold}button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}.error{color:var(--warn)}#counts{color:var(--lime)}ul{padding-left:20px;max-height:220px;overflow:auto;overflow-wrap:anywhere}li+li{margin-top:4px}
+</style>
+</head>
+<body><main>
+<a href="../">Family setup guide</a>
+<h1>Blocklist editor</h1>
+<p class="intro">Manage the GitHub blocklist your ESP32-C3 downloads.</p>
+<section aria-labelledby="current"><h2 id="current">Current blocklist</h2>
+<p id="counts">Loading from GitHub…</p>
+<button type="button" id="reload">Reload from GitHub</button>
+</section>
+<section aria-labelledby="edit"><h2 id="edit">Check or edit a domain</h2>
+<form id="edit-form">
+<label>Domain<input id="domain" placeholder="ads.example.com" autocapitalize="none" spellcheck="false" required></label>
+<label>Action<select id="action"><option value="check">Check</option><option value="add">Add</option><option value="remove">Remove exact entry</option><option value="rename">Replace domain</option></select></label>
+<label id="replacement-label" hidden>Replacement domain<input id="replacement" placeholder="new.example.com" autocapitalize="none" spellcheck="false"></label>
+<button id="apply">Apply</button>
+</form>
+<p id="edit-status" role="status"></p>
+<p>The original list stores hashes, so check existing entries by typing a domain. A parent domain can still block it after its exact entry is removed.</p>
+</section>
+<section aria-labelledby="review"><h2 id="review">Review and publish</h2>
+<p id="staged-count">No staged changes.</p><ul id="staged"></ul>
+<form id="publish-form">
+<label>GitHub access token<input id="token" type="password" placeholder="Fine-grained personal access token" autocomplete="off" required></label>
+<button id="publish" class="primary">Publish to GitHub</button>
+<button type="button" id="discard">Discard edits</button>
+</form>
+<p>Use a token scoped to <strong>thearticle/c3-adblock-blocklist</strong> with <strong>Contents: read and write</strong>. It goes directly to GitHub and is cleared from the field on submission.</p>
+</section>
+<section aria-labelledby="history"><h2 id="history">Domains edited through this page</h2><p id="history-empty">No saved edits.</p><ul id="history-list"></ul></section>
+<p id="status" role="status"></p>
+</main><script type="module" src="./editor.mjs"></script></body></html>

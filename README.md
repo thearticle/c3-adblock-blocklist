@@ -11,3 +11,5 @@ Sources:
 - https://github.com/AdguardTeam/AdGuardSDNSFilter
 - https://github.com/StevenBlack/hosts
 - https://github.com/easylist/easylist
+
+[Blocklist editor](https://thearticle.github.io/c3-adblock-blocklist/blocklist/) — check domains and stage additions, removals, or replacements. Publishing uses a fine-grained GitHub token with Contents read and write for this repository. The editor commits the binary and the named edits together on main.
