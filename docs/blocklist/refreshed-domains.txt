@@ -1,4 +1,8 @@
 accesstrade.co.id
+ads-useast2a.tiktok.com
+ads-va.tiktok.com
+ads.in.tiktok.com
+analytics.youtube.com
 capi.connatix.com
 eu.posthog.com
 mesiniklan.andipublisher.com

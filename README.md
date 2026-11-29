@@ -23,3 +23,11 @@ Six redundant child hashes were removed to stay within the stock firmware limit 
 The exact additions are listed in [the domain file](docs/blocklist/refreshed-domains.txt).
 The reviewed mobile ad network and Spotify measurement hosts were already
 covered. This update did not add rules for Threads.
+
+## Social app DNS coverage
+
+Added three dedicated TikTok ad hostnames and one YouTube analytics hostname
+from [HaGeZi Ultimate](https://github.com/hagezi/dns-blocklists). Four existing
+child hashes were redundant with retained parent rules and were removed to
+keep the feed at the same size. Shared feed, playback, and sign-in hosts were
+excluded from the additions.
