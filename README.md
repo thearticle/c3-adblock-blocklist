@@ -2,7 +2,7 @@
 
 The stable download is https://raw.githubusercontent.com/thearticle/c3-adblock-blocklist/main/blocklist.bin
 
-This ESP32-C3 image contains 250,008 sorted 40-bit FNV-1a entries (1,250,040 bytes). It combines the existing baseline with corroborated entries from HaGeZi, AdGuard DNS Filter, StevenBlack, and EasyList, plus two public tracker additions. Device-specific custom rules are managed separately on the device.
+This ESP32-C3 image contains 250,002 sorted 40-bit FNV-1a entries (1,250,010 bytes). It combines the existing baseline with corroborated entries from HaGeZi, AdGuard DNS Filter, StevenBlack, and EasyList, plus two public tracker additions. Device-specific custom rules are managed separately on the device.
 
 To publish a revision, replace blocklist.bin on main with a validated C3 AdBlock binary. Keep it within the flash budget. C3 AdBlock can poll the same URL on its configured interval.
 
@@ -16,9 +16,10 @@ Sources:
 
 ## Indonesia and tracker coverage
 
-This update preserves the previous rules and adds three domains from the
+This update adds three domains from the
 [ABPindo DNS domain feed](https://github.com/ABPindo/indonesianadblockrules)
 plus three specific analytics or tracking hosts identified in DNS testing.
+Six redundant child hashes were removed to stay within the stock firmware limit of 1,250,010 bytes. Their retained parent rules still cover them.
 The exact additions are listed in [the domain file](docs/blocklist/refreshed-domains.txt).
 The reviewed mobile ad network and Spotify measurement hosts were already
 covered. This update did not add rules for Threads.
