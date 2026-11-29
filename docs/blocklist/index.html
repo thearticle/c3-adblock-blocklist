@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com https://adguardteam.github.io; base-uri 'none'; form-action 'none'">
 <title>C3 AdBlock · Blocklist editor</title>
 <style>
 :root{color-scheme:dark;--ink:#080d08;--panel:#111a0f;--line:#364e26;--lime:#baff56;--text:#e7f3da;--muted:#a0b38c;--warn:#ffc4b6}
@@ -14,6 +14,13 @@ form,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:end}label{display:
 input,button,select{font:inherit;min-height:42px;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-width:0}
 button{color:var(--lime);cursor:pointer}button.primary{background:var(--lime);color:var(--ink);font-weight:bold}button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}.error{color:var(--warn)}#counts{color:var(--lime)}ul{padding-left:20px;max-height:220px;overflow:auto;overflow-wrap:anywhere}li+li{margin-top:4px}
+.directory-tools{margin-bottom:8px}.directory-tools input{flex:1 1 230px}
+.scroll-list{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:7px 9px;overflow-wrap:anywhere}
+th{position:sticky;top:0;background:var(--panel);color:var(--muted)}
+th:last-child{width:76px}td:last-child{text-align:right}td button{min-height:34px;padding:3px 8px}
+.pagination{margin-top:8px;justify-content:space-between;align-items:center}.pagination span{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body><main>
@@ -22,7 +29,18 @@ button{color:var(--lime);cursor:pointer}button.primary{background:var(--lime);co
 <p class="intro">Manage the GitHub blocklist your ESP32-C3 downloads.</p>
 <section aria-labelledby="current"><h2 id="current">Current blocklist</h2>
 <p id="counts">Loading from GitHub…</p>
+<p>Live update limit <strong>250,002 entries</strong> (1,250,010 bytes). This board’s LittleFS partition is 1,376,256 bytes.</p>
+<details><summary>Storage test</summary><p>An offline LittleFS test using this firmware’s filesystem layout fit 273,084 entries with almost no headroom, or 266,542 entries with 32 KiB reserved. The managed server and firmware still enforce the live update limit above.</p></details>
 <button type="button" id="reload">Reload from GitHub</button>
+</section>
+<section aria-labelledby="directory-heading">
+<h2 id="directory-heading">Blocklist entries</h2>
+<div class="actions directory-tools"><input type="search" id="entry-search" aria-label="Search blocklist entries" placeholder="Search domain or hash"><button type="button" id="match-names">Match source names</button></div>
+<p id="name-status" role="status">Names matched from public sources are shown where available. Other entries appear as 40-bit hashes.</p>
+<div class="scroll-list" id="entry-scroll" tabindex="0" aria-label="Scrollable blocklist entries">
+<table><thead><tr><th scope="col">Domain or hash</th><th scope="col">Action</th></tr></thead><tbody id="entry-rows"></tbody></table>
+</div>
+<div class="actions pagination"><button type="button" id="entry-prev">Previous</button><span id="entry-range"></span><button type="button" id="entry-next">Next</button></div>
 </section>
 <section aria-labelledby="edit"><h2 id="edit">Check or edit a domain</h2>
 <form id="edit-form">

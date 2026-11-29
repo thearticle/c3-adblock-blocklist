@@ -1,5 +1,6 @@
 export const capacity = 250002;
-const mask = (1n << 40n) - 1n;
+const hashSpace = 2 ** 40;
+const encoder = new TextEncoder();
 
 export function domainName(input) {
   const domain = input.trim().toLowerCase().replace(/\.$/, '');
@@ -12,9 +13,28 @@ export function domainName(input) {
 }
 
 export function hashDomain(domain) {
-  let hash = 0xcbf29ce484222325n & mask;
-  for (const byte of new TextEncoder().encode(domain)) hash = ((hash ^ BigInt(byte)) * 0x100000001b3n) & mask;
-  return Number(hash);
+  let hash = 0xe484222325;
+  for (const byte of encoder.encode(domain)) {
+    const low = hash % 256;
+    // The FNV prime modulo 2^40 is 435. The product stays below 2^53.
+    hash = ((hash - low + (low ^ byte)) * 435) % hashSpace;
+  }
+  return hash;
+}
+
+export function* sourceDomains(text) {
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim().toLowerCase();
+    const filter = /^\|\|([a-z0-9.-]+)\^$/.exec(line);
+    const fields = line.split('#', 1)[0].trim().split(/\s+/);
+    const name = filter?.[1] || (['0.0.0.0', '127.0.0.1', '::', '::1'].includes(fields[0]) ? fields[1]
+      : fields.length === 1 ? fields[0] : '');
+    if (!name) continue;
+    let domain;
+    try { domain = domainName(name.replace(/^\*\./, '')); } catch { continue; }
+    yield domain;
+    if (domain.startsWith('www.')) yield domain.slice(4);
+  }
 }
 
 export function decodeBlocklist(bytes) {
