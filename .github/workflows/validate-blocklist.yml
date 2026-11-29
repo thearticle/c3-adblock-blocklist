@@ -1,0 +1,25 @@
+name: Validate ESP32-C3 blocklist
+
+on:
+  push:
+    paths:
+      - blocklist.bin
+      - docs/blocklist/blocklist-core.mjs
+      - tools/validate-blocklist.mjs
+      - .github/workflows/validate-blocklist.yml
+  pull_request:
+    paths:
+      - blocklist.bin
+      - docs/blocklist/blocklist-core.mjs
+      - tools/validate-blocklist.mjs
+      - .github/workflows/validate-blocklist.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/validate-blocklist.mjs
