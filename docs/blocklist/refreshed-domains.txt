@@ -1,3 +1,6 @@
 accesstrade.co.id
+capi.connatix.com
+eu.posthog.com
 mesiniklan.andipublisher.com
 tracker.lazada.co.id
+us.i.posthog.com

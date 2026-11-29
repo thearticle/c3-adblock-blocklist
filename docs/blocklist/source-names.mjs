@@ -1,7 +1,7 @@
 import {hashDomain, sourceDomains} from './blocklist-core.mjs';
 
 const sources = [
-  new URL('./indonesia-test-domains.txt', import.meta.url),
+  new URL('./refreshed-domains.txt', import.meta.url),
   'https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi-onlydomains.txt',
   'https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt',
   'https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts',
