@@ -10,12 +10,12 @@ input{flex:1;min-width:180px}button{color:#baff56;cursor:pointer}p,th{color:#a0b
 th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #364e26;overflow-wrap:anywhere}.online{color:#baff56}.offline{color:#ffc4b6}
 .queue{overflow:auto;margin:16px 0}.queue h2{font-size:17px}.queue button{margin:2px;padding:4px 8px;min-height:36px}
 </style>
-<main><h1>C3 AdBlock Fleet</h1><p>Boards check in every 15 minutes. Offline means no check-in for 45 minutes.</p>
+<main><h1>C3 AdBlock Fleet</h1><p>Boards check in automatically every 15 minutes. Offline means no check-in for 45 minutes. Approval controls blocklist access.</p>
 <form><input id="gateway" type="url" aria-label="Fleet gateway HTTPS URL" placeholder="Fleet gateway HTTPS URL" required><input id="access-token" type="password" aria-label="Monitoring access token" placeholder="Monitoring access token" autocomplete="off" required><button>View fleet</button><button id="lock" type="button" hidden>Lock</button></form>
 <p id="status" role="status"></p>
-<section id="pending" class="queue" hidden><h2>Pending approval</h2><table><thead><tr><th>Device</th><th>Wi-Fi MAC</th><th>Requested</th><th>Action</th></tr></thead><tbody></tbody></table></section>
+<section id="pending" class="queue" hidden><h2>Pending blocklist approval</h2><table><thead><tr><th>Device</th><th>Wi-Fi MAC</th><th>Status</th><th>Last seen</th><th>Action</th></tr></thead><tbody></tbody></table></section>
 <section id="approved" class="queue" hidden><h2>Approved boards</h2><table><thead><tr><th>Device</th><th>Wi-Fi MAC</th><th>Status</th><th>Last seen</th><th>Action</th></tr></thead><tbody></tbody></table></section>
-<section id="denied" class="queue" hidden><h2>Denied boards</h2><table><thead><tr><th>Device</th><th>Wi-Fi MAC</th><th>Action</th></tr></thead><tbody></tbody></table></section>
+<section id="denied" class="queue" hidden><h2>Blocklist access denied</h2><table><thead><tr><th>Device</th><th>Wi-Fi MAC</th><th>Status</th><th>Last seen</th><th>Action</th></tr></thead><tbody></tbody></table></section>
 </main>
 <script>
 const form=document.querySelector('form'), token=document.querySelector('#access-token'), gateway=document.querySelector('#gateway'), status=document.querySelector('#status');
@@ -64,10 +64,11 @@ async function refresh(current){
     if(!response.ok)throw Error('Fleet status is temporarily unavailable.');
     const {devices, pending=[], denied=[]}=await response.json();
     if(current!==generation)return;
-    draw('pending',pending,device=>[date(device.requestedAt)],[['Approve','approved'],['Deny','denied']]);
+    draw('pending',pending,device=>[device.status,date(device.lastSeen)],[['Approve','approved'],['Deny','denied']]);
     draw('approved',devices,device=>[device.status,date(device.lastSeen)],[['Deny','denied']]);
-    draw('denied',denied,()=>[],[['Approve','approved']]);
-    status.textContent=pending.length+' awaiting approval · '+devices.filter(device=>device.status==='online').length+' online · '+devices.length+' approved';
+    draw('denied',denied,device=>[device.status,date(device.lastSeen)],[['Approve','approved']]);
+    const boards=[...pending,...devices,...denied];
+    status.textContent=pending.length+' awaiting approval · '+boards.filter(device=>device.status==='online').length+' online · '+devices.length+' approved';
   } catch(error){if(current===generation)status.textContent=error.message;}
   finally{if(current===generation&&key)timer=setTimeout(()=>refresh(current),60000);}
 }
