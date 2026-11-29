@@ -31,3 +31,11 @@ from [HaGeZi Ultimate](https://github.com/hagezi/dns-blocklists). Four existing
 child hashes were redundant with retained parent rules and were removed to
 keep the feed at the same size. Shared feed, playback, and sign-in hosts were
 excluded from the additions.
+## Merged production blocklist
+
+The November 2026 merge adds 27 requested hosts, 547 domains from the
+[Indonesia-focused judol list](https://github.com/arfshl/anti-gambling-domains),
+and 173 domains from [HaGeZi Pop-Up Ads](https://github.com/hagezi/dns-blocklists).
+The 747 replaced child hashes still match retained parent rules. The feed
+remains at 250,002 entries and 1,250,010 bytes. The readable additions are
+included in [refreshed-domains.txt](docs/blocklist/refreshed-domains.txt).
