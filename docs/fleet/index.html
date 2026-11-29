@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>C3 AdBlock Fleet</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}body{background:#080d08;color:#e7f3da;font:15px/1.55 "Courier New",monospace;margin:0}
+main{max-width:760px;margin:auto;padding:24px 16px}h1{font-size:24px;color:#baff56}form{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+input,button{font:inherit;color:inherit;background:#111a0f;border:1px solid #364e26;border-radius:4px;padding:8px 10px;min-height:44px}
+input{flex:1;min-width:180px}button{color:#baff56;cursor:pointer}p,th{color:#a0b38c}table{width:100%;border-collapse:collapse;background:#111a0f;font-size:13px}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #364e26;overflow-wrap:anywhere}.online{color:#baff56}.offline{color:#ffc4b6}
+</style>
+<main><h1>C3 AdBlock Fleet</h1><p>Boards check in every 15 minutes. Offline means no check-in for 45 minutes.</p>
+<form><input id="gateway" type="url" aria-label="Fleet gateway HTTPS URL" placeholder="Fleet gateway HTTPS URL" required><input id="access-token" type="password" aria-label="Monitoring access token" placeholder="Monitoring access token" autocomplete="off" required><button>View fleet</button><button id="lock" type="button" hidden>Lock</button></form>
+<p id="status" role="status"></p><table hidden><thead><tr><th>Wi-Fi MAC</th><th>Status</th><th>Last seen</th></tr></thead><tbody></tbody></table></main>
+<script>
+const form=document.querySelector('form'), token=document.querySelector('#access-token'), gateway=document.querySelector('#gateway'), status=document.querySelector('#status');
+const table=document.querySelector('table'), rows=table.querySelector('tbody'), lock=document.querySelector('#lock');
+let key='', endpoint='/api/fleet', generation=0, timer;
+async function refresh(current){
+  try {
+    const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+key},cache:'no-store',redirect:'error',credentials:'omit'});
+    if(current!==generation)return;
+    if(response.status===403){lock.click();status.textContent='Access denied.';return;}
+    if(!response.ok)throw Error('Fleet status is temporarily unavailable.');
+    const {devices}=await response.json();
+    if(current!==generation)return;
+    rows.replaceChildren(...devices.map(device=>{
+      const row=document.createElement('tr');
+      for(const [value,style] of [[device.mac,''],[device.status,device.status],[device.lastSeen===null?'—':new Date(device.lastSeen*1000).toLocaleString(),'']]){
+        const cell=row.insertCell();cell.textContent=value;cell.className=style;
+      }
+      return row;
+    }));
+    table.hidden=devices.length===0;status.textContent=devices.length
+      ? devices.filter(device=>device.status==='online').length+' online · '+devices.length+' enrolled'
+      : 'No enrolled boards.';
+  } catch(error){if(current===generation)status.textContent=error.message;}
+  finally{if(current===generation&&key)timer=setTimeout(()=>refresh(current),60000);}
+}
+form.onsubmit=event=>{
+  event.preventDefault();
+  if(gateway){
+    const url=new URL(gateway.value);
+    if(url.protocol!=='https:'||url.username||url.password){status.textContent='Enter your deployed gateway HTTPS URL.';return;}
+    endpoint=new URL('/api/fleet',url).href;
+  }
+  clearTimeout(timer);key=token.value.trim();token.value='';lock.hidden=false;table.hidden=true;rows.replaceChildren();status.textContent='Loading…';refresh(++generation);
+};
+lock.onclick=()=>{generation++;clearTimeout(timer);key='';token.value='';rows.replaceChildren();table.hidden=true;lock.hidden=true;status.textContent='';};
+</script></html>
