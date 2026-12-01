@@ -92,6 +92,7 @@ nav button{padding-inline:0}
 
 #chrome-screen img{display:block;width:100%;height:auto;border-radius:.65rem}
 .wifi-shot .tap-target{inset:var(--tap,54% 4% 27%)}
+.browser-prompt-tap{--tap:83% 46% 9% 6%}
 .chrome-tap{--tap:31.5% 5.5% 62.5%}
 .network-tap{--tap:46% 2.5% 18.5%}
 .password-tap{--tap:79% 5.5% 14%}
@@ -119,10 +120,12 @@ nav button{padding-inline:0}
 <div id="wifi-gallery" class="wifi-gallery" tabindex="0" role="region" aria-label="Android setup screenshots" hidden>
 <figure><div class="wifi-shot"><img loading="lazy" src="setup-assets/join-hotspot.webp" width="548" height="420" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
 <figure><div class="wifi-shot chrome-tap"><img loading="lazy" src="setup-assets/android-sign-in.webp" width="676" height="1010" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
+<figure><div class="wifi-shot browser-prompt-tap"><img loading="lazy" src="setup-assets/android-browser-prompt.webp" width="680" height="573" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
 </div>
 <div id="chrome-screen" class="wifi-gallery" tabindex="0" role="region" aria-label="Chrome Wi-Fi setup screenshots" hidden>
 <figure><div class="wifi-shot password-tap"><img loading="lazy" src="setup-assets/setup-in-chrome.webp" width="676" height="1004" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
 <figure><div class="wifi-shot network-tap"><img loading="lazy" src="setup-assets/choose-home-network.webp" width="676" height="1078" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
+<figure><img loading="lazy" src="setup-assets/setup-connected.webp" width="676" height="1087" alt=""><figcaption></figcaption></figure>
 </div>
 <figure id="connected-screen" class="wifi-shot copy-tap" hidden><img loading="lazy" src="setup-assets/setup-connection-details.webp" width="638" height="1120" alt=""><span class="tap-target" aria-hidden="true"></span></figure>
 <div class="phone" id="sample-phone" aria-hidden="true"><div class="phone-ui"><div id="phone-label" class="phone-label"></div><div id="phone-rows"></div></div></div>
@@ -140,16 +143,16 @@ const copy = {
     boot: 'Hold BOOT',
     intro: 'With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.',
     demo: 'Show the LED', holding: 'Holding BOOT for five seconds…', blink: 'The blue LED blinks. Release BOOT.',
-    chromeLabel: 'Chrome Wi-Fi setup screenshots', chromeCaptions: ['Wi-Fi setup in Chrome. Enter your network password and tap Connect device.', 'Choose your home network from the list.'], connectedAlt: 'The connection details screen shows the Wi-Fi MAC, device IP, dashboard link, and Copy button.',
+    chromeLabel: 'Chrome Wi-Fi setup screenshots', chromeCaptions: ['Wi-Fi setup in Chrome. Enter your network password and tap Connect device.', 'Choose your home network from the list.', 'After Connect device succeeds, the connection details appear.'], connectedAlt: 'The connection details screen shows the Wi-Fi MAC, device IP, dashboard link, and Copy button.',
     galleryLabel: 'Android setup screenshots',
-    captions: ['1. Tap the C3-AdBlock network.', '2. On the Android sign-in page, tap Continue in Chrome.'],
+    captions: ['1. Tap the C3-AdBlock network.', '2. On the Android sign-in page, tap Continue in Chrome.', '3. Android may show this browser prompt.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
       ['Wi-Fi setup', 'Home Wi-Fi', 'Connect device'], ['Connection details', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
       ['Home Wi-Fi', 'Open saved dashboard link', 'C3 AdBlock · Connected']],
     alt: 'ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button.',
     back: '← Back', next: 'Next →', done: 'Full manual ↗', light: 'Switch to light mode', dark: 'Switch to dark mode', nav: 'Setup steps', preferences: 'Display preferences',
     steps: [
-      ['Join the setup hotspot', '<p>Tap <code>C3-AdBlock-XXXX</code> in Android’s Wi-Fi list. If it already says <strong>Connected</strong>, tap the row to sign in.</p><p>Android opens <strong>Sign in to C3-AdBlock</strong>. Tap <strong>Continue in Chrome</strong>.</p>'],
+      ['Join the setup hotspot', '<p>Tap <code>C3-AdBlock-XXXX</code> in Android’s Wi-Fi list. If it already says <strong>Connected</strong>, tap the row to sign in.</p><p>Android opens <strong>Sign in to C3-AdBlock</strong>. Tap <strong>Continue in Chrome</strong>. If this browser prompt appears while you’re connected to your C3-AdBlock hotspot, tap <strong>Continue anyway via browser</strong>.</p>'],
       ['Connect to home Wi-Fi', '<p>In Chrome, open the setup page. If needed, visit <a href="http://192.168.4.1/">192.168.4.1</a> in Chrome while still on the hotspot.</p><p>Pick your <strong>2.4 GHz</strong> home network or enter its name manually. Enter its password and tap <strong>Connect device</strong>.</p><p>Wait for the setup page to show the dashboard IP. If the device reports an authentication error, check your password and try again.</p>'],
       ['Save the connection details', '<p>Tap <strong>Copy MAC, IP and dashboard link</strong> and take a screenshot. You can use the Wi-Fi MAC later for a router reservation.</p><p><strong>Finish and open dashboard</strong> appears after you tap Copy. Tap it when the details are saved.</p>'],
       ['Open your dashboard', '<p>When the setup hotspot turns off, reconnect your phone to your <strong>home Wi-Fi</strong> if it does not switch back automatically.</p><p>Return to your browser. If the dashboard has not opened, paste the saved dashboard link. The full manual covers installation, router reservations and DNS settings.</p>'],
@@ -159,16 +162,16 @@ const copy = {
     boot: 'Tahan tombol BOOT',
     intro: 'Saat ESP32-C3 SuperMini menyala, tahan <strong>tombol BOOT di sebelah kiri</strong> selama sekitar <strong>lima detik</strong>. Lepaskan saat <strong>LED biru mulai berkedip</strong>.',
     demo: 'Peragakan LED', holding: 'Menahan BOOT selama lima detik…', blink: 'LED biru berkedip. Lepaskan BOOT.',
-    chromeLabel: 'Tangkapan layar pengaturan Wi-Fi di Chrome', chromeCaptions: ['Pengaturan Wi-Fi di Chrome. Masukkan kata sandi lalu tekan Connect device.', 'Pilih jaringan Wi-Fi rumah dari daftar.'], connectedAlt: 'Halaman informasi koneksi menampilkan MAC Wi-Fi, IP perangkat, tautan dasbor, dan tombol Copy.',
+    chromeLabel: 'Tangkapan layar pengaturan Wi-Fi di Chrome', chromeCaptions: ['Pengaturan Wi-Fi di Chrome. Masukkan kata sandi lalu tekan Connect device.', 'Pilih jaringan Wi-Fi rumah dari daftar.', 'Setelah Connect device berhasil, informasi koneksi akan muncul.'], connectedAlt: 'Halaman informasi koneksi menampilkan MAC Wi-Fi, IP perangkat, tautan dasbor, dan tombol Copy.',
     galleryLabel: 'Tangkapan layar pengaturan Android',
-    captions: ['1. Tekan jaringan C3-AdBlock.', '2. Pada halaman masuk Android, tekan Continue in Chrome.'],
+    captions: ['1. Tekan jaringan C3-AdBlock.', '2. Pada halaman masuk Android, tekan Continue in Chrome.', '3. Android mungkin menampilkan konfirmasi untuk membuka browser.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
       ['Pengaturan Wi-Fi', 'Wi-Fi rumah', 'Connect device'], ['Informasi koneksi', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
       ['Wi-Fi rumah', 'Buka tautan dasbor', 'C3 AdBlock · Terhubung']],
     alt: 'ESP32-C3 SuperMini dengan port USB di atas. Tombol BOOT ada di sebelah kiri.',
     back: '← Kembali', next: 'Lanjut →', done: 'Panduan lengkap ↗', light: 'Beralih ke mode terang', dark: 'Beralih ke mode gelap', nav: 'Langkah pengaturan', preferences: 'Preferensi tampilan',
     steps: [
-      ['Sambungkan ke hotspot pengaturan', '<p>Tekan <code>C3-AdBlock-XXXX</code> pada daftar Wi-Fi Android. Jika sudah tertulis <strong>Terhubung</strong>, tekan baris jaringan untuk masuk.</p><p>Android membuka halaman <strong>Sign in to C3-AdBlock</strong>. Tekan <strong>Continue in Chrome</strong>.</p>'],
+      ['Sambungkan ke hotspot pengaturan', '<p>Tekan <code>C3-AdBlock-XXXX</code> pada daftar Wi-Fi Android. Jika sudah tertulis <strong>Terhubung</strong>, tekan baris jaringan untuk masuk.</p><p>Android membuka halaman <strong>Sign in to C3-AdBlock</strong>. Tekan <strong>Continue in Chrome</strong>. Jika konfirmasi ini muncul saat Anda tersambung ke hotspot C3-AdBlock, tekan <strong>Continue anyway via browser</strong>.</p>'],
       ['Sambungkan ke Wi-Fi rumah', '<p>Buka halaman pengaturan di Chrome. Jika perlu, kunjungi <a href="http://192.168.4.1/">192.168.4.1</a> di Chrome saat masih tersambung ke hotspot.</p><p>Pilih jaringan Wi-Fi rumah <strong>2,4 GHz</strong> atau ketik namanya secara manual. Masukkan kata sandi lalu tekan <strong>Connect device</strong>.</p><p>Tunggu hingga halaman menampilkan IP dasbor. Jika muncul kesalahan autentikasi, periksa kata sandi dan coba lagi.</p>'],
       ['Simpan informasi koneksi', '<p>Tekan <strong>Copy MAC, IP and dashboard link</strong> dan ambil tangkapan layar. MAC Wi-Fi dapat digunakan untuk reservasi IP di router.</p><p>Tombol <strong>Finish and open dashboard</strong> muncul setelah Anda menekan Copy. Tekan tombol tersebut setelah menyimpan informasinya.</p>'],
       ['Buka dasbor Anda', '<p>Saat hotspot pengaturan mati, sambungkan kembali ponsel ke <strong>Wi-Fi rumah</strong> jika belum beralih secara otomatis.</p><p>Kembali ke browser. Jika dasbor belum terbuka, tempel tautan dasbor yang disimpan. Panduan lengkap mencakup instalasi, reservasi IP, dan pengaturan DNS.</p>'],
