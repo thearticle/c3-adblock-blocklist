@@ -1,0 +1,687 @@
+{
+  "profile": "Android games + ABPindo + Indonesian news + selected ad tester hosts",
+  "android_original_entries": 350,
+  "android_source_hostnames": 352,
+  "abpindo_source": "https://raw.githubusercontent.com/ABPindo/indonesianadblockrules/master/subscriptions/domain.txt",
+  "abpindo_source_sha256": "bf720fc6d8472a97c0487199eda9ede9a416f3aeb915adfd1c06c6421c031072",
+  "abpindo_source_domains": 130,
+  "abpindo_added": 130,
+  "binary_entries": 250000,
+  "bytes": 1250000,
+  "sha256": "6cafd0cc2d055105933aed05db2c99e19019b40926aa6bf40ea0b2d71cb6ddf6",
+  "protected_hosts_checked": 18,
+  "published": true,
+  "installed_on_device": false,
+  "indonesian_news_hosts": [
+    "micro.rubiconproject.com",
+    "traid.jixie.io",
+    "www.googletagmanager.com"
+  ],
+  "tester_dns_additions": {
+    "sources": {
+      "Turtlecute": "https://adblock.turtlecute.org/",
+      "Super Adblock Test": "https://superadblocktest.com/",
+      "WHOX": "https://whox.com/ad-blocker-test"
+    },
+    "confirmed_priority_hosts": 91,
+    "prior_coverage": 17,
+    "added": {
+      "aan.amazon.com": [
+        "Super Adblock Test"
+      ],
+      "aax.amazon-adsystem.com": [
+        "Super Adblock Test"
+      ],
+      "acdn.adnxs.com": [
+        "Super Adblock Test"
+      ],
+      "ads-api.tiktok.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "ads-api.twitter.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "ads-api.vivo.com": [
+        "Super Adblock Test"
+      ],
+      "ads-sg.tiktok.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "ads.huawei.com": [
+        "Super Adblock Test"
+      ],
+      "ads.linkedin.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "ads.pinterest.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "ads.pubmatic.com": [
+        "Super Adblock Test"
+      ],
+      "ads.snapchat.com": [
+        "Super Adblock Test"
+      ],
+      "ads.stickyadstv.com": [
+        "Super Adblock Test"
+      ],
+      "ads.tiktok.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "ads.tremorhub.com": [
+        "Super Adblock Test"
+      ],
+      "adservetx.media.net": [
+        "Super Adblock Test"
+      ],
+      "adsfs.oppomobile.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "adx.ads.oppomobile.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "analytics-sg.tiktok.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "analytics.google.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "analytics.tiktok.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "analytics.twitter.com": [
+        "Super Adblock Test"
+      ],
+      "analytics.x.com": [
+        "Super Adblock Test"
+      ],
+      "api.ad.xiaomi.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "api.taboola.com": [
+        "Super Adblock Test"
+      ],
+      "b.scorecardresearch.com": [
+        "Super Adblock Test"
+      ],
+      "bat.bing.com": [
+        "Super Adblock Test"
+      ],
+      "bdapi-ads.realmemobile.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "bdapi-in-ads.realmemobile.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "bidder.criteo.com": [
+        "Super Adblock Test"
+      ],
+      "c.amazon-adsystem.com": [
+        "Super Adblock Test"
+      ],
+      "c.clarity.ms": [
+        "Super Adblock Test"
+      ],
+      "cdn.doubleverify.com": [
+        "Super Adblock Test"
+      ],
+      "cdn.mgid.com": [
+        "Super Adblock Test"
+      ],
+      "cdn.mouseflow.com": [
+        "Turtlecute",
+        "Super Adblock Test",
+        "WHOX"
+      ],
+      "cdn.taboola.com": [
+        "Super Adblock Test"
+      ],
+      "ck.ads.oppomobile.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "contextual.media.net": [
+        "Super Adblock Test"
+      ],
+      "data.ads.oppomobile.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "dis.criteo.com": [
+        "Super Adblock Test"
+      ],
+      "edge.fullstory.com": [
+        "Super Adblock Test",
+        "WHOX"
+      ],
+      "fastlane.rubiconproject.com": [
+        "Super Adblock Test"
+      ],
+      "fw.adsafeprotected.com": [
+        "Super Adblock Test"
+      ],
+      "globalapi.ad.xiaomi.com": [
+        "Super Adblock Test"
+      ],
+      "gum.criteo.com": [
+        "Super Adblock Test"
+      ],
+      "hbopenbid.pubmatic.com": [
+        "Super Adblock Test"
+      ],
+      "ib.adnxs.com": [
+        "Super Adblock Test"
+      ],
+      "image6.pubmatic.com": [
+        "Super Adblock Test"
+      ],
+      "log.outbrain.com": [
+        "Super Adblock Test"
+      ],
+      "odb.outbrain.com": [
+        "Super Adblock Test"
+      ],
+      "optimized-by.rubiconproject.com": [
+        "Super Adblock Test"
+      ],
+      "pixel.adsafeprotected.com": [
+        "Super Adblock Test"
+      ],
+      "pixel.mathtag.com": [
+        "Super Adblock Test"
+      ],
+      "pixel.quantserve.com": [
+        "Super Adblock Test"
+      ],
+      "pixel.rubiconproject.com": [
+        "Super Adblock Test"
+      ],
+      "prebid.adnxs.com": [
+        "Super Adblock Test"
+      ],
+      "script.hotjar.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "sdkconfig.ad.intl.xiaomi.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "sdkconfig.ad.xiaomi.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "simage2.pubmatic.com": [
+        "Super Adblock Test"
+      ],
+      "snap.licdn.com": [
+        "Super Adblock Test"
+      ],
+      "ssl.google-analytics.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "static.ads-twitter.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "static.adsafeprotected.com": [
+        "Super Adblock Test"
+      ],
+      "static.criteo.net": [
+        "Super Adblock Test"
+      ],
+      "static.hotjar.com": [
+        "Super Adblock Test"
+      ],
+      "static.media.net": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "surveys.hotjar.com": [
+        "Turtlecute",
+        "Super Adblock Test"
+      ],
+      "tps.doubleverify.com": [
+        "Super Adblock Test"
+      ],
+      "trc.taboola.com": [
+        "Super Adblock Test"
+      ],
+      "u.openx.net": [
+        "Super Adblock Test"
+      ],
+      "us-ads.openx.net": [
+        "Super Adblock Test"
+      ],
+      "widgets.outbrain.com": [
+        "Super Adblock Test"
+      ],
+      "www.google-analytics.com": [
+        "Super Adblock Test"
+      ],
+      "cdn.amplitude.com": [
+        "WHOX"
+      ],
+      "cdn.lr-ingest.io": [
+        "WHOX"
+      ],
+      "cdn.mxpnl.com": [
+        "WHOX"
+      ],
+      "cdn.segment.com": [
+        "WHOX"
+      ],
+      "static.cloudflareinsights.com": [
+        "WHOX"
+      ]
+    },
+    "added_by_source_with_overlap": {
+      "Turtlecute": 24,
+      "Super Adblock Test": 74,
+      "WHOX": 7
+    },
+    "whox_probe_snapshot_sha256": "4734731daa9b8b42ed19b16e287e6abf001191c685083a3be537437614113b6c",
+    "whox_selected_snapshot_hosts": [
+      "cdn.amplitude.com",
+      "cdn.lr-ingest.io",
+      "cdn.mouseflow.com",
+      "cdn.mxpnl.com",
+      "cdn.segment.com",
+      "edge.fullstory.com",
+      "static.cloudflareinsights.com"
+    ]
+  },
+  "video_ad_test_hosts": {
+    "added": [
+      "2975c.v.fwmrm.net",
+      "bea4.v.fwmrm.net",
+      "dai.google.com",
+      "g.jwpsrv.com",
+      "prd.jwpltx.com",
+      "ssl.p.jwpcdn.com",
+      "vid.connatix.com"
+    ],
+    "previously_covered": [
+      "googleads.g.doubleclick.net",
+      "pubads.g.doubleclick.net",
+      "securepubads.g.doubleclick.net"
+    ]
+  },
+  "email_and_live_chat_test_hosts": {
+    "added": [
+      "a.klaviyo.com",
+      "api.onesignal.com",
+      "cdn.onesignal.com",
+      "click.mailchimp.com",
+      "js.driftt.com",
+      "sdk.iad-01.braze.com",
+      "static.klaviyo.com",
+      "widget.intercom.io"
+    ],
+    "previously_covered": []
+  },
+  "oem_vendor_test_hosts": {
+    "added": [
+      "ads.roku.com",
+      "advertising.apple.com",
+      "api-adservices.apple.com",
+      "books-analytics-events.apple.com",
+      "browser.events.data.msn.com",
+      "data.mistat.india.xiaomi.com",
+      "data.mistat.rus.xiaomi.com",
+      "data.mistat.xiaomi.com",
+      "device-metrics-us-2.amazon.com",
+      "device-metrics-us.amazon.com",
+      "grs.hicloud.com",
+      "iadsdk.apple.com",
+      "iot-eu-logser.realme.com",
+      "iot-logser.realme.com",
+      "mads-eu.amazon.com",
+      "ngfts.lge.com",
+      "notes-analytics-events.apple.com",
+      "settings-win.data.microsoft.com",
+      "smartclip.com",
+      "tr.iadsdk.apple.com",
+      "tracking.rus.miui.com",
+      "vortex-win.data.microsoft.com",
+      "watson.telemetry.microsoft.com",
+      "xp.apple.com"
+    ],
+    "previously_covered": [
+      "ads.huawei.com",
+      "adsfs.oppomobile.com",
+      "adx.ads.oppomobile.com",
+      "bdapi-ads.realmemobile.com",
+      "bdapi-in-ads.realmemobile.com",
+      "ck.ads.oppomobile.com",
+      "data.ads.oppomobile.com"
+    ]
+  },
+  "social_tracker_test_hosts": {
+    "added": [
+      "ads-api.x.com",
+      "ads.vk.com",
+      "ads.x.com",
+      "an.facebook.com",
+      "business-api.tiktok.com",
+      "connect.facebook.net",
+      "d.reddit.com",
+      "graph.facebook.com",
+      "graph.instagram.com",
+      "i.instagram.com",
+      "log.byteoversea.com",
+      "mon.tiktokv.com",
+      "pixel.quora.com",
+      "qevents.quora.com",
+      "tr.facebook.com",
+      "widgets.pinterest.com"
+    ],
+    "previously_covered": [
+      "ads-api.tiktok.com",
+      "ads-api.twitter.com",
+      "ads-sg.tiktok.com",
+      "ads.tiktok.com",
+      "analytics.twitter.com",
+      "analytics.x.com",
+      "snap.licdn.com"
+    ]
+  },
+  "ad_network_test_hosts": {
+    "added": [
+      "adfstat.yandex.ru",
+      "ads.microsoft.com",
+      "adtech.yahooinc.com",
+      "advertising-api-eu.amazon.com",
+      "advertising.yahoo.com",
+      "advertising.yandex.ru",
+      "analytics.query.yahoo.com",
+      "analyticsengine.s3.amazonaws.com",
+      "appmetrica.yandex.ru",
+      "c.bing.com",
+      "gemini.yahoo.com",
+      "inmobi.com",
+      "ironsource.mobi",
+      "log.fc.yahoo.com",
+      "metrika.yandex.ru",
+      "pangleglobal.com",
+      "redirector.googlevideo.com",
+      "s.youtube.com",
+      "udcm.yahoo.com"
+    ],
+    "previously_covered": [
+      "ad.doubleclick.net",
+      "adclick.g.doubleclick.net",
+      "adserver.unityads.unity3d.com",
+      "api.fyber.com",
+      "auction.unityads.unity3d.com",
+      "cm.g.doubleclick.net",
+      "config.unityads.unity3d.com",
+      "googleads.g.doubleclick.net",
+      "googleads4.g.doubleclick.net",
+      "liftoff.io",
+      "m.doubleclick.net",
+      "mediavisor.doubleclick.net",
+      "pagead.l.doubleclick.net",
+      "pagead2.googlesyndication.com",
+      "pubads.g.doubleclick.net",
+      "securepubads.g.doubleclick.net",
+      "static.doubleclick.net",
+      "stats.g.doubleclick.net",
+      "webview.unityads.unity3d.com"
+    ]
+  },
+  "analytics_test_hosts": {
+    "added": [
+      "app.posthog.com",
+      "eu.posthog.com",
+      "quantcast.com",
+      "rudderstack.com",
+      "snowplowanalytics.com",
+      "tagmanager.google.com",
+      "us.i.posthog.com"
+    ],
+    "previously_covered": []
+  },
+  "fingerprinting_attribution_test_hosts": {
+    "added": [
+      "bnc.lt",
+      "fingerprintjs.com"
+    ],
+    "previously_covered": []
+  },
+  "compatibility_review": {
+    "prior_entries": 645,
+    "default_entries": 619,
+    "optional_rules": {
+      "redirector.googlevideo.com": "Video playback and player assets",
+      "ssl.p.jwpcdn.com": "Video playback and player assets",
+      "g.jwpsrv.com": "Video playback and player assets",
+      "prd.jwpltx.com": "Video playback and player assets",
+      "vid.connatix.com": "Video playback and player assets",
+      "dai.google.com": "Video playback and player assets",
+      "connect.facebook.net": "Social login, app APIs and embeds",
+      "graph.facebook.com": "Social login, app APIs and embeds",
+      "graph.instagram.com": "Social login, app APIs and embeds",
+      "i.instagram.com": "Social login, app APIs and embeds",
+      "business-api.tiktok.com": "Social login, app APIs and embeds",
+      "widgets.pinterest.com": "Social login, app APIs and embeds",
+      "api.onesignal.com": "Push and in-app messaging",
+      "cdn.onesignal.com": "Push and in-app messaging",
+      "sdk.iad-01.braze.com": "Push and in-app messaging",
+      "widget.intercom.io": "Support chat widgets",
+      "js.driftt.com": "Support chat widgets",
+      "click.mailchimp.com": "Email redirects and app deep links",
+      "bnc.lt": "Email redirects and app deep links",
+      "www.googletagmanager.com": "Shared scripts and browser integrations",
+      "tagmanager.google.com": "Shared scripts and browser integrations",
+      "fingerprintjs.com": "Shared scripts and browser integrations",
+      "grs.hicloud.com": "Device service role needs further verification",
+      "ngfts.lge.com": "Device service role needs further verification",
+      "settings-win.data.microsoft.com": "Device service role needs further verification",
+      "xp.apple.com": "Device service role needs further verification"
+    },
+    "protected_reference_hosts_checked": 18,
+    "tester_dns_coverage": {
+      "Super": {
+        "hosts": 477,
+        "before": 202,
+        "after": 176
+      },
+      "Turtlecute": {
+        "hosts": 127,
+        "before": 64,
+        "after": 62
+      },
+      "WHOX": {
+        "hosts": 29,
+        "before": 19,
+        "after": 17
+      }
+    },
+    "aggressive_sha256": "1219c5cffc453c2ee7b47ae36716a4b51082e00dddeba43f66ba7169959b8224",
+    "device_tested": false
+  },
+  "turtlecute_ad_network_red_hosts": {
+    "added": [
+      "adtago.s3.amazonaws.com",
+      "advice-ads.s3.amazonaws.com",
+      "analytics.s3.amazonaws.com",
+      "media.net"
+    ],
+    "previously_covered": [
+      "ad.doubleclick.net",
+      "adc3-launch.adcolony.com",
+      "ads30.adcolony.com",
+      "adservice.google.com",
+      "afs.googlesyndication.com",
+      "analyticsengine.s3.amazonaws.com",
+      "events3alt.adcolony.com",
+      "m.doubleclick.net",
+      "mediavisor.doubleclick.net",
+      "pagead2.googleadservices.com",
+      "pagead2.googlesyndication.com",
+      "static.doubleclick.net",
+      "static.media.net",
+      "stats.g.doubleclick.net",
+      "wd.adcolony.com"
+    ]
+  },
+  "turtlecute_mixed_ad_networks": {
+    "added": [
+      "adfox.yandex.ru",
+      "ads.yahoo.com",
+      "analytics.yahoo.com",
+      "partnerads.ysm.yahoo.com"
+    ],
+    "previously_covered": [
+      "adfstat.yandex.ru",
+      "adserver.unityads.unity3d.com",
+      "adtech.yahooinc.com",
+      "analytics.query.yahoo.com",
+      "appmetrica.yandex.ru",
+      "auction.unityads.unity3d.com",
+      "config.unityads.unity3d.com",
+      "gemini.yahoo.com",
+      "log.fc.yahoo.com",
+      "metrika.yandex.ru",
+      "udcm.yahoo.com",
+      "webview.unityads.unity3d.com"
+    ],
+    "held_for_compatibility": {
+      "extmaps-api.yandex.net": "Embedded Yandex Maps may use this endpoint",
+      "geo.yahoo.com": "Yahoo location services"
+    }
+  },
+  "turtlecute_device_telemetry": {
+    "added": [
+      "analytics-api.samsunghealthcn.com",
+      "click.oneplus.cn",
+      "logbak.hicloud.com",
+      "logservice.hicloud.com",
+      "logservice1.hicloud.com",
+      "metrics.data.hicloud.com",
+      "metrics.icloud.com",
+      "metrics.mzstatic.com",
+      "metrics2.data.hicloud.com",
+      "nmetrics.samsung.com",
+      "samsung-com.112.2o7.net",
+      "samsungads.com",
+      "smetrics.samsung.com",
+      "weather-analytics-events.apple.com"
+    ],
+    "previously_covered": [
+      "adsfs.oppomobile.com",
+      "adx.ads.oppomobile.com",
+      "api-adservices.apple.com",
+      "api.ad.xiaomi.com",
+      "bdapi-ads.realmemobile.com",
+      "bdapi-in-ads.realmemobile.com",
+      "books-analytics-events.apple.com",
+      "ck.ads.oppomobile.com",
+      "data.ads.oppomobile.com",
+      "data.mistat.india.xiaomi.com",
+      "data.mistat.rus.xiaomi.com",
+      "data.mistat.xiaomi.com",
+      "iadsdk.apple.com",
+      "iot-eu-logser.realme.com",
+      "iot-logser.realme.com",
+      "notes-analytics-events.apple.com",
+      "sdkconfig.ad.intl.xiaomi.com",
+      "sdkconfig.ad.xiaomi.com",
+      "tracking.rus.miui.com"
+    ],
+    "held_for_compatibility": {
+      "grs.hicloud.com": "Device service role needs further verification"
+    }
+  },
+  "hagezi_pro_mini": {
+    "source": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.mini.txt",
+    "source_version": "2026.1201.1510.57",
+    "source_sha256": "62d39d4f028ff310abf6009f6acff31430869086be8705fba247fdce0a7c145c",
+    "source_domains": 97155,
+    "previous_entries": 641,
+    "added": 96895,
+    "covered_by_existing_or_parent": 251,
+    "excluded": [
+      "braze.com",
+      "business-api.tiktok.com",
+      "extmaps-api.yandex.net",
+      "fingerprintjs.com",
+      "g.jwpsrv.com",
+      "geo.yahoo.com",
+      "grs.hicloud.com",
+      "gvt2.com",
+      "js.driftt.com"
+    ],
+    "protected_and_optional_hosts_validated": 46
+  },
+  "hagezi_popupads": {
+    "source": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/popupads.txt",
+    "source_version": "2026.1201.1445.45",
+    "source_sha256": "43ac80d47a1ca49d39b507f8a623716065c5f7eec14d2c8ab09835466c39ec74",
+    "source_domains": 71937,
+    "previous_entries": 97536,
+    "added": 48708,
+    "covered_by_existing_or_parent": 23228,
+    "excluded": [
+      "gvt2.com"
+    ],
+    "protected_and_optional_hosts_validated": 46
+  },
+  "hagezi_gambling_mini": {
+    "source": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/gambling.mini.txt",
+    "version": "2026.1201.1517.38",
+    "source_sha256": "6ef5fdb6546d0ea35332f5fcfe73434eb17fa8beca193d1d6f0aaae69d01ef76",
+    "source_domains": 54148,
+    "previous_entries": 146244,
+    "added": 53645,
+    "already_or_parent_covered": 503,
+    "excluded": [],
+    "protected_and_optional_hosts_validated": 46
+  },
+  "indonesia_gambling_comparison": {
+    "source": "https://raw.githubusercontent.com/arfshl/anti-gambling-domains/main/domains.txt",
+    "source_sha256": "89086691e48a7d22f742a19e371a4350e7956d52b80ce0c428c53a5e475357cd",
+    "source_domains": 555,
+    "covered_before": 2,
+    "covered_after": 42,
+    "uncovered": 513
+  },
+  "hagezi_multi": {
+    "source": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/multi.txt",
+    "version": "2026.1201.2301.25",
+    "source_sha256": "f83d69158bd3e0a7a5111072accdddf78c63647bee65096697e95c893b563794",
+    "source_domains": 180326,
+    "previous_entries": 199889,
+    "added": 50111,
+    "added_corroborated_by_adguard_snapshot": 17186,
+    "adguard_snapshot_sha256": "95e72869b664b8fbdb9706ed12089f0dbe3b9a30b9c061d50cf8a3eace3af55a",
+    "excluded_to_protect_services": [
+      "business-api.tiktok.com",
+      "extmaps-api.yandex.net",
+      "fingerprintjs.com",
+      "g.jwpsrv.com",
+      "geo.yahoo.com",
+      "grs.hicloud.com",
+      "js.driftt.com"
+    ],
+    "protected_hosts_checked": 46,
+    "selection": "Prefer exact DNS rules corroborated by AdGuard exact or parent rules, then parent depth and stable hash order; preserve prior entries and stop at 250000."
+  },
+  "previous_production_tag": "backup-before-android-first-2026-12-02"
+}
