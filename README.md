@@ -47,3 +47,15 @@ Restored four ad CDN aliases present in the original packaged image: AppLovin, A
 ## Mobile ads expansion (December 2, 2026)
 
 Reviewed 69 supplied domains and current AdGuard/HaGeZi DNS sources. Coverage verified for 404 reviewed ad-network and supplied hosts, including AppLovin, Unity Ads, Liftoff/Vungle, InMobi, ironSource, Mintegral, Pangle and other mediation networks. Most were already parent-covered. Added 12 missing rules while replacing 12 redundant child hashes; retained parents preserve their coverage. The binary remains 250,002 entries / 1,250,010 bytes. Fifteen supplied shared-service or unrelated domains were held for review; existing rules were not removed. This is domain coverage validation, not captured Tetris/Tuya traffic or proof of in-app ad removal. Report: docs/blocklist/mobile-ads-expansion-2026-12-02.json.
+
+## Supplied domains follow-up (December 2, 2026)
+
+The earlier explicit hostname lists and all 15 held entries from the mobile
+ads review are covered in this revision. Of the 79 names checked, 67 already
+matched the feed and 12 required new hashes. The 12 retired child hashes
+remain covered by parent rules. The feed is still 250,002 entries and
+1,250,010 bytes. See [the exact changes](docs/blocklist/supplied-domains-2026-12-02.json).
+
+This revision includes shared endpoints for Facebook, Instagram, video
+playback, consent and support widgets. Use the device Whitelist to restore
+access if an app or site feature you use stops working.
