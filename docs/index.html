@@ -74,6 +74,11 @@ nav button{padding-inline:0}
  .scene-step{grid-template-columns:1fr;align-content:center}
 }
 @media(max-width:52rem) and (max-height:700px){.boot figure{width:min(70vw,33svh,23rem)}}
+.wifi-gallery{display:flex;min-width:0;gap:.85rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.25rem .2rem .65rem}
+.wifi-gallery figure{flex:0 0 min(79%,16rem);scroll-snap-align:start;margin:0;width:auto;max-width:none}
+.wifi-gallery img{display:block;width:100%;height:auto;border-radius:.45rem}
+.wifi-gallery figcaption{margin:.45rem 0 0}
+@media(min-width:53rem){.scene-step[data-step="2"]{grid-template-columns:minmax(12rem,1fr) minmax(0,2fr);max-width:76rem}.wifi-gallery figure{flex-basis:calc((100% - 1.7rem)/3)}}
 </style>
 </head>
 <body>
@@ -92,7 +97,12 @@ nav button{padding-inline:0}
 </section>
 <section class="step scene-step" id="later" hidden aria-labelledby="later-heading">
 <div><h1 id="later-heading"></h1><div id="instructions"></div></div>
-<div class="phone" aria-hidden="true"><div class="phone-ui"><div id="phone-label" class="phone-label"></div><div id="phone-rows"></div></div></div>
+<div id="wifi-gallery" class="wifi-gallery" tabindex="0" role="region" aria-label="Android setup screenshots" hidden>
+<figure><img loading="lazy" src="setup-assets/join-hotspot.webp" width="548" height="311" alt=""><figcaption></figcaption></figure>
+<figure><img loading="lazy" src="setup-assets/android-sign-in.webp" width="640" height="899" alt=""><figcaption></figcaption></figure>
+<figure><img loading="lazy" src="setup-assets/setup-in-chrome.webp" width="640" height="892" alt=""><figcaption></figcaption></figure>
+</div>
+<div class="phone" id="sample-phone" aria-hidden="true"><div class="phone-ui"><div id="phone-label" class="phone-label"></div><div id="phone-rows"></div></div></div>
 </section>
 <nav aria-label="Setup steps" id="navigation" hidden>
 <button type="button" id="back">← Back</button>
@@ -107,13 +117,15 @@ const copy = {
     boot: 'Hold BOOT',
     intro: 'With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.',
     demo: 'Show the LED', holding: 'Holding BOOT for five seconds…', blink: 'The blue LED blinks. Release BOOT.',
+    galleryLabel: 'Android setup screenshots',
+    captions: ['1. Tap the C3-AdBlock network.', '2. On the sign-in page, tap Continue in Chrome.', '3. The Wi-Fi setup page opens in Chrome.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
       ['Wi-Fi setup', 'Home Wi-Fi', 'Connect device'], ['Connection details', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
       ['Home Wi-Fi', 'Open saved dashboard link', 'C3 AdBlock · Connected']],
     alt: 'ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button.',
     back: '← Back', next: 'Next →', done: 'Full manual ↗', light: 'Switch to light mode', dark: 'Switch to dark mode', nav: 'Setup steps', preferences: 'Display preferences',
     steps: [
-      ['Join the setup hotspot', '<p>On your phone, join <code>C3-AdBlock-XXXX</code> in Wi-Fi settings. The last four characters identify your board.</p><p>Open <a href="http://192.168.4.1/">192.168.4.1</a>. On Android, tap <strong>Continue in Chrome</strong> if you see it, or open that address in your regular browser while still on the hotspot.</p>'],
+      ['Join the setup hotspot', '<p>Tap <code>C3-AdBlock-XXXX</code> in Android’s Wi-Fi list. If it already says <strong>Connected</strong>, tap the row to sign in.</p><p>On the <strong>Sign in to C3-AdBlock</strong> page, tap <strong>Continue in Chrome</strong>. If the sign-in page does not open, visit <a href="http://192.168.4.1/">192.168.4.1</a> in Chrome while connected to the hotspot.</p>'],
       ['Connect to home Wi-Fi', '<p>Pick your <strong>2.4 GHz</strong> home network or enter its name manually. Enter its password and tap <strong>Connect device</strong>.</p><p>Wait for the setup page to show the dashboard IP. If the device reports an authentication error, check your password and try again.</p>'],
       ['Save the connection details', '<p>Tap <strong>Copy MAC, IP and dashboard link</strong> and take a screenshot. You can use the Wi-Fi MAC later for a router reservation.</p><p><strong>Finish and open dashboard</strong> appears after you tap Copy. Tap it when the details are saved.</p>'],
       ['Open your dashboard', '<p>When the setup hotspot turns off, reconnect your phone to your <strong>home Wi-Fi</strong> if it does not switch back automatically.</p><p>Return to your browser. If the dashboard has not opened, paste the saved dashboard link. The full manual covers installation, router reservations and DNS settings.</p>'],
@@ -123,13 +135,15 @@ const copy = {
     boot: 'Tahan tombol BOOT',
     intro: 'Saat ESP32-C3 SuperMini menyala, tahan <strong>tombol BOOT di sebelah kiri</strong> selama sekitar <strong>lima detik</strong>. Lepaskan saat <strong>LED biru mulai berkedip</strong>.',
     demo: 'Peragakan LED', holding: 'Menahan BOOT selama lima detik…', blink: 'LED biru berkedip. Lepaskan BOOT.',
+    galleryLabel: 'Tangkapan layar pengaturan Android',
+    captions: ['1. Tekan jaringan C3-AdBlock.', '2. Pada halaman masuk, tekan Continue in Chrome.', '3. Halaman pengaturan Wi-Fi terbuka di Chrome.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
       ['Pengaturan Wi-Fi', 'Wi-Fi rumah', 'Connect device'], ['Informasi koneksi', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
       ['Wi-Fi rumah', 'Buka tautan dasbor', 'C3 AdBlock · Terhubung']],
     alt: 'ESP32-C3 SuperMini dengan port USB di atas. Tombol BOOT ada di sebelah kiri.',
     back: '← Kembali', next: 'Lanjut →', done: 'Panduan lengkap ↗', light: 'Beralih ke mode terang', dark: 'Beralih ke mode gelap', nav: 'Langkah pengaturan', preferences: 'Preferensi tampilan',
     steps: [
-      ['Sambungkan ke hotspot pengaturan', '<p>Di pengaturan Wi-Fi ponsel, sambungkan ke <code>C3-AdBlock-XXXX</code>. Empat karakter terakhir menandai perangkat Anda.</p><p>Buka <a href="http://192.168.4.1/">192.168.4.1</a>. Di Android, tekan <strong>Continue in Chrome</strong> jika tersedia, atau buka alamat tersebut di browser saat masih terhubung ke hotspot.</p>'],
+      ['Sambungkan ke hotspot pengaturan', '<p>Tekan <code>C3-AdBlock-XXXX</code> pada daftar Wi-Fi Android. Jika sudah tertulis <strong>Terhubung</strong>, tekan baris jaringan untuk masuk.</p><p>Pada halaman <strong>Sign in to C3-AdBlock</strong>, tekan <strong>Continue in Chrome</strong>. Jika halaman masuk tidak terbuka, buka <a href="http://192.168.4.1/">192.168.4.1</a> di Chrome saat masih tersambung ke hotspot.</p>'],
       ['Sambungkan ke Wi-Fi rumah', '<p>Pilih jaringan Wi-Fi rumah <strong>2,4 GHz</strong> atau ketik namanya secara manual. Masukkan kata sandi lalu tekan <strong>Connect device</strong>.</p><p>Tunggu hingga halaman menampilkan IP dasbor. Jika muncul kesalahan autentikasi, periksa kata sandi dan coba lagi.</p>'],
       ['Simpan informasi koneksi', '<p>Tekan <strong>Copy MAC, IP and dashboard link</strong> dan ambil tangkapan layar. MAC Wi-Fi dapat digunakan untuk reservasi IP di router.</p><p>Tombol <strong>Finish and open dashboard</strong> muncul setelah Anda menekan Copy. Tekan tombol tersebut setelah menyimpan informasinya.</p>'],
       ['Buka dasbor Anda', '<p>Saat hotspot pengaturan mati, sambungkan kembali ponsel ke <strong>Wi-Fi rumah</strong> jika belum beralih secara otomatis.</p><p>Kembali ke browser. Jika dasbor belum terbuka, tempel tautan dasbor yang disimpan. Panduan lengkap mencakup instalasi, reservasi IP, dan pengaturan DNS.</p>'],
@@ -162,6 +176,13 @@ function render(step, focus = false) {
   $('navigation').setAttribute('aria-label', text.nav);
   $('step-1').hidden = step !== 1;
   $('later').hidden = step === 1;
+  $('later').dataset.step = step;
+  $('wifi-gallery').hidden = step !== 2;
+  $('sample-phone').hidden = step === 2;
+  $('wifi-gallery').setAttribute('aria-label', text.galleryLabel);
+  $('wifi-gallery').querySelectorAll('figcaption').forEach((caption, i) => {
+    caption.textContent = text.captions[i];
+  });
   $('heading-1').textContent = text.boot;
   $('intro').innerHTML = text.intro;
   $('demo').textContent = text.demo;
