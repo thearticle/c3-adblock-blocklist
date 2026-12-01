@@ -43,3 +43,7 @@ included in [refreshed-domains.txt](docs/blocklist/refreshed-domains.txt).
 ## Restored mobile ad CDN coverage (December 1, 2026)
 
 Restored four ad CDN aliases present in the original packaged image: AppLovin, AppLovin resources, Vungle, and Google’s s0-2mdn alias. Four redundant child hashes were replaced; their retained parent rules preserve coverage. The list remains 250,002 entries.
+
+## Mobile ads expansion (December 2, 2026)
+
+Reviewed 69 supplied domains and current AdGuard/HaGeZi DNS sources. Coverage verified for 404 reviewed ad-network and supplied hosts, including AppLovin, Unity Ads, Liftoff/Vungle, InMobi, ironSource, Mintegral, Pangle and other mediation networks. Most were already parent-covered. Added 12 missing rules while replacing 12 redundant child hashes; retained parents preserve their coverage. The binary remains 250,002 entries / 1,250,010 bytes. Fifteen supplied shared-service or unrelated domains were held for review; existing rules were not removed. This is domain coverage validation, not captured Tetris/Tuya traffic or proof of in-app ad removal. Report: docs/blocklist/mobile-ads-expansion-2026-12-02.json.

@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-02",
+  "supplied_domains": 69,
+  "held_domains": {
+    "redirector.googlevideo.com": "Shared Google video routing; may affect playback.",
+    "graph.facebook.com": "Shared Facebook API; can affect login and app features.",
+    "i.instagram.com": "Shared Instagram app API.",
+    "connect.facebook.net": "Shared Facebook SDK including login.",
+    "ssl.p.jwpcdn.com": "Shared video-player assets.",
+    "widget.intercom.io": "Customer-support chat.",
+    "js.driftt.com": "Customer-support/chat functionality.",
+    "careers.hotjar.com": "Careers website, not a mobile ad endpoint.",
+    "xp.apple.com": "Shared Apple service; unrelated to targeted Android ad delivery.",
+    "ngfts.lge.com": "LG service of unverified purpose in these apps.",
+    "cdn.optimizely.com": "Shared experimentation scripts; can affect page/app functionality.",
+    "cdn.dynamicyield.com": "Shared personalization assets.",
+    "st.dynamicyield.com": "Personalization/experimentation rather than confirmed game ad serving.",
+    "consent.trustarc.com": "Privacy-consent UI.",
+    "cdn.privacy-mgmt.com": "Privacy-consent UI."
+  },
+  "accepted_supplied": 54,
+  "reviewed_domains": 404,
+  "optimized_rules": 133,
+  "new_rules": [
+    "anrdoezrs.net",
+    "inmobi.com",
+    "analytics.twitter.com",
+    "cd.connatix.com",
+    "click.mailchimp.com",
+    "dai.google.com",
+    "go.skimresources.com",
+    "imasdk.googleapis.com",
+    "redirector.skimresources.com",
+    "snap.licdn.com",
+    "udc.yahoo.com",
+    "vid.connatix.com"
+  ],
+  "removed_redundant": [
+    {
+      "domain": "4f8wi.espclicks.appsflyer.com",
+      "parent": "appsflyer.com"
+    },
+    {
+      "domain": "5fd74.v.fwmrm.net",
+      "parent": "fwmrm.net"
+    },
+    {
+      "domain": "aax-fe.amazon-adsystem.com",
+      "parent": "amazon-adsystem.com"
+    },
+    {
+      "domain": "admin.appnext.com",
+      "parent": "appnext.com"
+    },
+    {
+      "domain": "adplatform.vrtcal.com",
+      "parent": "vrtcal.com"
+    },
+    {
+      "domain": "adrevenue.appsflyer.com",
+      "parent": "appsflyer.com"
+    },
+    {
+      "domain": "ads.inmobi.com",
+      "parent": "inmobi.com"
+    },
+    {
+      "domain": "ads.vk.com",
+      "parent": "vk.com"
+    },
+    {
+      "domain": "adx-tk.rayjump.com",
+      "parent": "rayjump.com"
+    },
+    {
+      "domain": "aos-creative.prf.hn",
+      "parent": "prf.hn"
+    },
+    {
+      "domain": "aos.prf.hn",
+      "parent": "prf.hn"
+    },
+    {
+      "domain": "api.appsflyer.com",
+      "parent": "appsflyer.com"
+    }
+  ],
+  "entries": 250002,
+  "sha256": "afe79894d67feb8ed7ea463dae8f1f2a33d9abd3c681b3a02707499468adb65d",
+  "sources": [
+    {
+      "name": "adguard",
+      "url": "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
+      "sha256": "60d4e8186c84e8627c13969ae773b4fec259ae4983e79541fc82c25402a51a8d",
+      "bytes": 4869470
+    },
+    {
+      "name": "hagezi",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/multi-onlydomains.txt",
+      "sha256": "28a3990be3690eacd4038991d14f2dd979b0f574185c2cf0f5a464ec8b2ac325",
+      "bytes": 3687266
+    }
+  ],
+  "live_device_updated": false,
+  "app_traffic_captured": false
+}
