@@ -39,3 +39,7 @@ and 173 domains from [HaGeZi Pop-Up Ads](https://github.com/hagezi/dns-blocklist
 The 747 replaced child hashes still match retained parent rules. The feed
 remains at 250,002 entries and 1,250,010 bytes. The readable additions are
 included in [refreshed-domains.txt](docs/blocklist/refreshed-domains.txt).
+
+## Restored mobile ad CDN coverage (December 1, 2026)
+
+Restored four ad CDN aliases present in the original packaged image: AppLovin, AppLovin resources, Vungle, and Google’s s0-2mdn alias. Four redundant child hashes were replaced; their retained parent rules preserve coverage. The list remains 250,002 entries.
