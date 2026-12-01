@@ -48,6 +48,32 @@ nav{justify-content:space-between;margin-top:.75rem}
 #next{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:var(--accent)}
 [hidden]{display:none!important}
 @media(max-width:41rem){.boot,.scene-step{grid-template-columns:1fr}.boot figure{max-width:13rem}}
+
+:root{--glow:#263f14;--edge:#030503}
+:root[data-theme="light"]{--glow:#e0efcf;--edge:#fbfdf8}
+body{min-height:100svh;background:radial-gradient(ellipse at 50% 46%,var(--glow),var(--bg) 62%,var(--edge) 95%) fixed}
+main{max-width:92rem;min-height:100svh;padding:0 clamp(1rem,4vw,3rem) 1rem;display:flex;flex-direction:column;overflow-x:clip}
+header{border:0;margin-bottom:.65rem}
+header button,nav button,.demo{border:0;background:none;color:var(--accent)}
+.step{flex:1;border:0;background:none;padding:0}
+.boot{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;align-items:center;padding-block:1rem}
+.boot > div:first-child{position:absolute;inset:0 auto auto 0;z-index:1;width:min(26vw,20rem)}
+.boot figure{width:min(36vw,55svh,30rem);max-width:none}
+.photo{max-width:none;background:none}
+.demo{padding-inline:0;margin-top:.3rem}
+.scene-step{max-width:60rem;width:100%;margin:auto;padding-block:1rem}
+nav{display:grid;grid-template-columns:1fr auto 1fr;margin-top:auto;padding-top:.75rem}
+nav button{padding-inline:0}
+#back{grid-column:1;justify-self:start}
+#progress{grid-column:2}
+#next{grid-column:3;justify-self:end;background:none;color:var(--accent);border:0}
+@media(max-width:52rem){
+ .boot{align-content:center;gap:.6rem;padding-block:0}
+ .boot > div:first-child{position:static;width:100%;justify-self:start}
+ .boot figure{width:min(70vw,47svh,23rem)}
+ .scene-step{grid-template-columns:1fr;align-content:center}
+}
+@media(max-width:52rem) and (max-height:700px){.boot figure{width:min(70vw,33svh,23rem)}}
 </style>
 </head>
 <body>
