@@ -81,10 +81,13 @@ nav button{padding-inline:0}
 .scene-step[data-step="2"]{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1rem;max-width:54rem}
 .scene-step[data-step="2"] > div:first-child{text-align:center}
 .scene-step[data-step="2"] p{margin:.65rem auto}
-.wifi-gallery{width:min(100%,39rem);margin:0 auto;border:0;background:none}
+.wifi-gallery{width:min(100%,56rem);margin:0 auto;border:0;background:none}
 .wifi-gallery figure:first-child{margin-inline-start:auto}
 .wifi-gallery figure:last-child{margin-inline-end:auto}
-.wifi-gallery img{border-radius:0}
+.wifi-gallery figure{flex-basis:min(94%,26rem)}
+.wifi-gallery img{border-radius:.65rem}
+.wifi-shot{position:relative}
+.tap-target{position:absolute;inset:71% 4% 4% 4%;border:3px solid #baff56;border-radius:.55rem;box-shadow:0 0 0 2px #080d08,0 0 15px #baff5660;pointer-events:none}
 .wifi-gallery figcaption{text-align:center}
 </style>
 </head>
@@ -105,7 +108,7 @@ nav button{padding-inline:0}
 <section class="step scene-step" id="later" hidden aria-labelledby="later-heading">
 <div><h1 id="later-heading"></h1><div id="instructions"></div></div>
 <div id="wifi-gallery" class="wifi-gallery" tabindex="0" role="region" aria-label="Android setup screenshots" hidden>
-<figure><img loading="lazy" src="setup-assets/join-hotspot.webp" width="548" height="311" alt=""><figcaption></figcaption></figure>
+<figure><div class="wifi-shot"><img loading="lazy" src="setup-assets/join-hotspot.webp" width="548" height="311" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
 <figure><img loading="lazy" src="setup-assets/android-sign-in.webp" width="640" height="899" alt=""><figcaption></figcaption></figure>
 </div>
 <figure id="chrome-screen" hidden><img loading="lazy" src="setup-assets/setup-in-chrome.webp" width="640" height="892" alt="" style="display:block;width:100%;height:auto"></figure>
