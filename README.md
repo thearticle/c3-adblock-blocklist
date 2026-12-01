@@ -2,7 +2,7 @@
 
 The stable download is https://raw.githubusercontent.com/thearticle/c3-adblock-blocklist/main/blocklist.bin
 
-The current Android-first ESP32-C3 feed contains **250,000 sorted 40-bit FNV-1a entries** (1,250,000 bytes). It combines the Android games baseline, ABPindo DNS rules, selected ad and tracker endpoints, and HaGeZi Pro Mini, Pop-Up Ads, Gambling Mini, and selected Multi rules. The build was checked against 46 protected and compatibility-held hostnames.
+The current Android-first ESP32-C3 feed contains **199,889 sorted 40-bit FNV-1a entries** (999,445 bytes). It combines the Android games baseline, ABPindo DNS rules, selected ad and tracker endpoints, and HaGeZi Pro Mini, Pop-Up Ads, and Gambling Mini. The build was checked against 46 protected and compatibility-held hostnames.
 
 [Readable domain source](docs/blocklist/android-first-domains.txt) and [build manifest](docs/blocklist/android-first-manifest.json). The previous production feed is preserved in the [backup tag](https://github.com/thearticle/c3-adblock-blocklist/tree/backup-before-android-first-2026-12-02).
 

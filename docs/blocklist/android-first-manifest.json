@@ -6,9 +6,9 @@
   "abpindo_source_sha256": "bf720fc6d8472a97c0487199eda9ede9a416f3aeb915adfd1c06c6421c031072",
   "abpindo_source_domains": 130,
   "abpindo_added": 130,
-  "binary_entries": 250000,
-  "bytes": 1250000,
-  "sha256": "6cafd0cc2d055105933aed05db2c99e19019b40926aa6bf40ea0b2d71cb6ddf6",
+  "binary_entries": 199889,
+  "bytes": 999445,
+  "sha256": "a516d6c73a3f6a94756b142ee0fab41a8aaaad845a1123c8c6af26d888ad8ccf",
   "protected_hosts_checked": 18,
   "published": true,
   "installed_on_device": false,
@@ -662,26 +662,6 @@
     "covered_after": 42,
     "uncovered": 513
   },
-  "hagezi_multi": {
-    "source": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/multi.txt",
-    "version": "2026.1201.2301.25",
-    "source_sha256": "f83d69158bd3e0a7a5111072accdddf78c63647bee65096697e95c893b563794",
-    "source_domains": 180326,
-    "previous_entries": 199889,
-    "added": 50111,
-    "added_corroborated_by_adguard_snapshot": 17186,
-    "adguard_snapshot_sha256": "95e72869b664b8fbdb9706ed12089f0dbe3b9a30b9c061d50cf8a3eace3af55a",
-    "excluded_to_protect_services": [
-      "business-api.tiktok.com",
-      "extmaps-api.yandex.net",
-      "fingerprintjs.com",
-      "g.jwpsrv.com",
-      "geo.yahoo.com",
-      "grs.hicloud.com",
-      "js.driftt.com"
-    ],
-    "protected_hosts_checked": 46,
-    "selection": "Prefer exact DNS rules corroborated by AdGuard exact or parent rules, then parent depth and stable hash order; preserve prior entries and stop at 250000."
-  },
-  "previous_production_tag": "backup-before-android-first-2026-12-02"
+  "previous_production_tag": "backup-before-android-first-2026-12-02",
+  "rolled_back_revision": "7c96963"
 }
