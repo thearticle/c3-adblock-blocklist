@@ -78,9 +78,9 @@ nav button{padding-inline:0}
 .wifi-gallery figure{flex:0 0 min(79%,16rem);scroll-snap-align:start;margin:0;width:auto;max-width:none}
 .wifi-gallery img{display:block;width:100%;height:auto;border-radius:.45rem}
 .wifi-gallery figcaption{margin:.45rem 0 0}
-.scene-step[data-step="2"]{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1rem;max-width:54rem}
-.scene-step[data-step="2"] > div:first-child{text-align:center}
-.scene-step[data-step="2"] p{margin:.65rem auto}
+.scene-step:is([data-step="2"],[data-step="3"]){display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1rem;max-width:54rem}
+.scene-step:is([data-step="2"],[data-step="3"]) > div:first-child{text-align:center}
+.scene-step:is([data-step="2"],[data-step="3"]) p{margin:.65rem auto}
 .wifi-gallery{width:min(100%,56rem);margin:0 auto;border:0;background:none}
 .wifi-gallery figure:first-child{margin-inline-start:auto}
 .wifi-gallery figure:last-child{margin-inline-end:auto}
@@ -89,9 +89,15 @@ nav button{padding-inline:0}
 .wifi-shot{position:relative}
 .tap-target{position:absolute;inset:71% 4% 4% 4%;border:3px solid #baff56;border-radius:.55rem;box-shadow:0 0 0 2px #080d08,0 0 15px #baff5660;pointer-events:none}
 .wifi-gallery figcaption{text-align:center}
-#chrome-screen{width:min(100%,30rem);max-width:none}
+
 #chrome-screen img{display:block;width:100%;height:auto;border-radius:.65rem}
-#chrome-screen .tap-target{inset:42% 5.5% 41%}
+.wifi-shot .tap-target{inset:var(--tap,54% 4% 27%)}
+.chrome-tap{--tap:31.5% 5.5% 62.5%}
+.network-tap{--tap:46% 2.5% 18.5%}
+.password-tap{--tap:79% 5.5% 14%}
+.copy-tap{--tap:77.5% 5.5% 16.5%}
+#connected-screen{width:min(100%,27rem);max-width:none}
+#connected-screen img{display:block;width:100%;height:auto;border-radius:.65rem}
 </style>
 </head>
 <body>
@@ -111,10 +117,14 @@ nav button{padding-inline:0}
 <section class="step scene-step" id="later" hidden aria-labelledby="later-heading">
 <div><h1 id="later-heading"></h1><div id="instructions"></div></div>
 <div id="wifi-gallery" class="wifi-gallery" tabindex="0" role="region" aria-label="Android setup screenshots" hidden>
-<figure><div class="wifi-shot"><img loading="lazy" src="setup-assets/join-hotspot.webp" width="548" height="311" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
-<figure><img loading="lazy" src="setup-assets/android-sign-in.webp" width="640" height="899" alt=""><figcaption></figcaption></figure>
+<figure><div class="wifi-shot"><img loading="lazy" src="setup-assets/join-hotspot.webp" width="548" height="420" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
+<figure><div class="wifi-shot chrome-tap"><img loading="lazy" src="setup-assets/android-sign-in.webp" width="676" height="1010" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
 </div>
-<figure id="chrome-screen" class="wifi-shot" hidden><img loading="lazy" src="setup-assets/continue-in-chrome.webp" width="676" height="344" alt="Continue in Chrome outlined on the Wi-Fi setup page."><span class="tap-target" aria-hidden="true"></span></figure>
+<div id="chrome-screen" class="wifi-gallery" tabindex="0" role="region" aria-label="Chrome Wi-Fi setup screenshots" hidden>
+<figure><div class="wifi-shot password-tap"><img loading="lazy" src="setup-assets/setup-in-chrome.webp" width="676" height="1004" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
+<figure><div class="wifi-shot network-tap"><img loading="lazy" src="setup-assets/choose-home-network.webp" width="676" height="1078" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
+</div>
+<figure id="connected-screen" class="wifi-shot copy-tap" hidden><img loading="lazy" src="setup-assets/setup-connection-details.webp" width="638" height="1120" alt=""><span class="tap-target" aria-hidden="true"></span></figure>
 <div class="phone" id="sample-phone" aria-hidden="true"><div class="phone-ui"><div id="phone-label" class="phone-label"></div><div id="phone-rows"></div></div></div>
 </section>
 <nav aria-label="Setup steps" id="navigation" hidden>
@@ -130,17 +140,17 @@ const copy = {
     boot: 'Hold BOOT',
     intro: 'With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.',
     demo: 'Show the LED', holding: 'Holding BOOT for five seconds…', blink: 'The blue LED blinks. Release BOOT.',
-    chromeAlt: 'Continue in Chrome outlined on the Wi-Fi setup page.',
+    chromeLabel: 'Chrome Wi-Fi setup screenshots', chromeCaptions: ['Wi-Fi setup in Chrome. Enter your network password and tap Connect device.', 'Choose your home network from the list.'], connectedAlt: 'The connection details screen shows the Wi-Fi MAC, device IP, dashboard link, and Copy button.',
     galleryLabel: 'Android setup screenshots',
-    captions: ['1. Tap the C3-AdBlock network.', '2. Android opens the sign-in page.'],
+    captions: ['1. Tap the C3-AdBlock network.', '2. On the Android sign-in page, tap Continue in Chrome.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
       ['Wi-Fi setup', 'Home Wi-Fi', 'Connect device'], ['Connection details', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
       ['Home Wi-Fi', 'Open saved dashboard link', 'C3 AdBlock · Connected']],
     alt: 'ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button.',
     back: '← Back', next: 'Next →', done: 'Full manual ↗', light: 'Switch to light mode', dark: 'Switch to dark mode', nav: 'Setup steps', preferences: 'Display preferences',
     steps: [
-      ['Join the setup hotspot', '<p>Tap <code>C3-AdBlock-XXXX</code> in Android’s Wi-Fi list. If it already says <strong>Connected</strong>, tap the row to sign in.</p><p>Android opens the <strong>Sign in to C3-AdBlock</strong> page.</p>'],
-      ['Connect to home Wi-Fi', '<p>On the sign-in page, tap <strong>Continue in Chrome</strong>. If needed, open <a href="http://192.168.4.1/">192.168.4.1</a> in Chrome while still on the hotspot.</p><p>Pick your <strong>2.4 GHz</strong> home network or enter its name manually. Enter its password and tap <strong>Connect device</strong>.</p><p>Wait for the setup page to show the dashboard IP. If the device reports an authentication error, check your password and try again.</p>'],
+      ['Join the setup hotspot', '<p>Tap <code>C3-AdBlock-XXXX</code> in Android’s Wi-Fi list. If it already says <strong>Connected</strong>, tap the row to sign in.</p><p>Android opens <strong>Sign in to C3-AdBlock</strong>. Tap <strong>Continue in Chrome</strong>.</p>'],
+      ['Connect to home Wi-Fi', '<p>In Chrome, open the setup page. If needed, visit <a href="http://192.168.4.1/">192.168.4.1</a> in Chrome while still on the hotspot.</p><p>Pick your <strong>2.4 GHz</strong> home network or enter its name manually. Enter its password and tap <strong>Connect device</strong>.</p><p>Wait for the setup page to show the dashboard IP. If the device reports an authentication error, check your password and try again.</p>'],
       ['Save the connection details', '<p>Tap <strong>Copy MAC, IP and dashboard link</strong> and take a screenshot. You can use the Wi-Fi MAC later for a router reservation.</p><p><strong>Finish and open dashboard</strong> appears after you tap Copy. Tap it when the details are saved.</p>'],
       ['Open your dashboard', '<p>When the setup hotspot turns off, reconnect your phone to your <strong>home Wi-Fi</strong> if it does not switch back automatically.</p><p>Return to your browser. If the dashboard has not opened, paste the saved dashboard link. The full manual covers installation, router reservations and DNS settings.</p>'],
     ],
@@ -149,17 +159,17 @@ const copy = {
     boot: 'Tahan tombol BOOT',
     intro: 'Saat ESP32-C3 SuperMini menyala, tahan <strong>tombol BOOT di sebelah kiri</strong> selama sekitar <strong>lima detik</strong>. Lepaskan saat <strong>LED biru mulai berkedip</strong>.',
     demo: 'Peragakan LED', holding: 'Menahan BOOT selama lima detik…', blink: 'LED biru berkedip. Lepaskan BOOT.',
-    chromeAlt: 'Tombol Continue in Chrome ditandai pada halaman pengaturan Wi-Fi.',
+    chromeLabel: 'Tangkapan layar pengaturan Wi-Fi di Chrome', chromeCaptions: ['Pengaturan Wi-Fi di Chrome. Masukkan kata sandi lalu tekan Connect device.', 'Pilih jaringan Wi-Fi rumah dari daftar.'], connectedAlt: 'Halaman informasi koneksi menampilkan MAC Wi-Fi, IP perangkat, tautan dasbor, dan tombol Copy.',
     galleryLabel: 'Tangkapan layar pengaturan Android',
-    captions: ['1. Tekan jaringan C3-AdBlock.', '2. Android membuka halaman masuk.'],
+    captions: ['1. Tekan jaringan C3-AdBlock.', '2. Pada halaman masuk Android, tekan Continue in Chrome.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
       ['Pengaturan Wi-Fi', 'Wi-Fi rumah', 'Connect device'], ['Informasi koneksi', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
       ['Wi-Fi rumah', 'Buka tautan dasbor', 'C3 AdBlock · Terhubung']],
     alt: 'ESP32-C3 SuperMini dengan port USB di atas. Tombol BOOT ada di sebelah kiri.',
     back: '← Kembali', next: 'Lanjut →', done: 'Panduan lengkap ↗', light: 'Beralih ke mode terang', dark: 'Beralih ke mode gelap', nav: 'Langkah pengaturan', preferences: 'Preferensi tampilan',
     steps: [
-      ['Sambungkan ke hotspot pengaturan', '<p>Tekan <code>C3-AdBlock-XXXX</code> pada daftar Wi-Fi Android. Jika sudah tertulis <strong>Terhubung</strong>, tekan baris jaringan untuk masuk.</p><p>Android akan membuka halaman <strong>Sign in to C3-AdBlock</strong>.</p>'],
-      ['Sambungkan ke Wi-Fi rumah', '<p>Pada halaman masuk, tekan <strong>Continue in Chrome</strong>. Jika perlu, buka <a href="http://192.168.4.1/">192.168.4.1</a> di Chrome saat masih tersambung ke hotspot.</p><p>Pilih jaringan Wi-Fi rumah <strong>2,4 GHz</strong> atau ketik namanya secara manual. Masukkan kata sandi lalu tekan <strong>Connect device</strong>.</p><p>Tunggu hingga halaman menampilkan IP dasbor. Jika muncul kesalahan autentikasi, periksa kata sandi dan coba lagi.</p>'],
+      ['Sambungkan ke hotspot pengaturan', '<p>Tekan <code>C3-AdBlock-XXXX</code> pada daftar Wi-Fi Android. Jika sudah tertulis <strong>Terhubung</strong>, tekan baris jaringan untuk masuk.</p><p>Android membuka halaman <strong>Sign in to C3-AdBlock</strong>. Tekan <strong>Continue in Chrome</strong>.</p>'],
+      ['Sambungkan ke Wi-Fi rumah', '<p>Buka halaman pengaturan di Chrome. Jika perlu, kunjungi <a href="http://192.168.4.1/">192.168.4.1</a> di Chrome saat masih tersambung ke hotspot.</p><p>Pilih jaringan Wi-Fi rumah <strong>2,4 GHz</strong> atau ketik namanya secara manual. Masukkan kata sandi lalu tekan <strong>Connect device</strong>.</p><p>Tunggu hingga halaman menampilkan IP dasbor. Jika muncul kesalahan autentikasi, periksa kata sandi dan coba lagi.</p>'],
       ['Simpan informasi koneksi', '<p>Tekan <strong>Copy MAC, IP and dashboard link</strong> dan ambil tangkapan layar. MAC Wi-Fi dapat digunakan untuk reservasi IP di router.</p><p>Tombol <strong>Finish and open dashboard</strong> muncul setelah Anda menekan Copy. Tekan tombol tersebut setelah menyimpan informasinya.</p>'],
       ['Buka dasbor Anda', '<p>Saat hotspot pengaturan mati, sambungkan kembali ponsel ke <strong>Wi-Fi rumah</strong> jika belum beralih secara otomatis.</p><p>Kembali ke browser. Jika dasbor belum terbuka, tempel tautan dasbor yang disimpan. Panduan lengkap mencakup instalasi, reservasi IP, dan pengaturan DNS.</p>'],
     ],
@@ -193,9 +203,14 @@ function render(step, focus = false) {
   $('later').hidden = step === 1;
   $('later').dataset.step = step;
   $('wifi-gallery').hidden = step !== 2;
-  $('sample-phone').hidden = step === 2 || step === 3;
+  $('sample-phone').hidden = step !== 5;
   $('chrome-screen').hidden = step !== 3;
-  $('chrome-screen').querySelector('img').alt = text.chromeAlt;
+  $('chrome-screen').setAttribute('aria-label', text.chromeLabel);
+  $('chrome-screen').querySelectorAll('figcaption').forEach((caption, i) => {
+    caption.textContent = text.chromeCaptions[i];
+  });
+  $('connected-screen').hidden = step !== 4;
+  $('connected-screen').querySelector('img').alt = text.connectedAlt;
   $('wifi-gallery').setAttribute('aria-label', text.galleryLabel);
   $('wifi-gallery').querySelectorAll('figcaption').forEach((caption, i) => {
     caption.textContent = text.captions[i];
