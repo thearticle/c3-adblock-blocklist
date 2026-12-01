@@ -9,7 +9,7 @@
 :root{color-scheme:dark;--bg:#080d08;--panel:#111a0f;--border:#364e26;--text:#e7f3da;--muted:#a0b38c;--accent:#baff56;--on-accent:#111a0f}
 :root[data-theme="light"]{color-scheme:light;--bg:#f6f9f3;--panel:#fff;--border:#a5b79a;--text:#182b16;--muted:#4d6245;--accent:#315c16;--on-accent:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at top,var(--panel),var(--bg) 65%) fixed;color:var(--text);font:1rem/1.6 system-ui,sans-serif}
 main{max-width:63rem;margin:auto;padding:0 clamp(1rem,4vw,2rem) 2rem}
 header,nav,.controls{display:flex;align-items:center;gap:.55rem}
 header{justify-content:space-between;flex-wrap:wrap;min-height:4.6rem;border-bottom:1px solid var(--border);margin-bottom:clamp(1rem,4vw,2.3rem)}
@@ -22,20 +22,32 @@ button:disabled{opacity:.5;cursor:default}
 a,code{color:var(--accent);overflow-wrap:anywhere}
 a{text-underline-offset:.2em}
 .step{border:1px solid var(--border);background:var(--panel);border-radius:.7rem;padding:clamp(1rem,4vw,2.3rem);min-height:15rem}
-.boot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,21rem);align-items:center;gap:clamp(1rem,4vw,2.6rem)}
+.boot,.scene-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,21rem);align-items:center;gap:clamp(1rem,4vw,2.6rem)}
 h1{font-size:clamp(1.55rem,4vw,2.65rem);line-height:1.15;margin:0 0 .7rem;letter-spacing:-.04em}
 p{margin:.65rem 0;max-width:45ch}strong{color:var(--accent)}
 figure{margin:0;max-width:21rem;width:100%;justify-self:center}
-.photo{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.5rem}
-.photo img{display:block;width:100%;height:auto}
-.pin{position:absolute;left:42.3%;top:51.4%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #baff56;border-radius:50%;box-shadow:0 0 0 2px #132006}
-.pin-label{position:absolute;left:8%;top:51.4%;transform:translateY(-50%);padding:.1em .4em;background:#142305;color:#dfffad;border-radius:.2rem;font:700 clamp(.7rem,2.4vw,1rem) "Courier New",monospace}
-figcaption{color:var(--muted);font-size:.75rem;margin-top:.35rem}
+.photo{position:relative;isolation:isolate;max-width:16rem;margin:auto;background:radial-gradient(ellipse,var(--border),transparent 68%)}
+.photo img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 18px #0005)}
+.pin,.led{position:absolute;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.pin{left:37.6%;top:42.4%;width:13%;border:2px solid #baff56;box-shadow:0 0 0 3px #13200666,0 0 20px #baff5680}
+.led{left:67%;top:51.2%;width:8%;opacity:0;background:#67c6ff;box-shadow:0 0 18px 8px #36aaff}
+.photo[data-demo="holding"] .pin{animation:hold 5s ease-out both}
+.photo[data-demo="blink"] .led{opacity:1;animation:blink .8s ease-in-out 3}
+@keyframes hold{from{scale:1.24}to{scale:.86}}
+@keyframes blink{50%{opacity:.12}}
+.demo{margin-top:.6rem}
+#demo-result,.sample{color:var(--muted);font-size:.84rem}
+.phone{max-width:20rem;width:100%;margin:auto;padding:.65rem;border:1px solid var(--border);border-radius:1rem;background:var(--bg);box-shadow:0 12px 25px #0002}
+.phone-ui{padding:.8rem;border-radius:.5rem;background:var(--panel);font: .875rem/1.5 "Courier New",monospace}
+.phone-label{margin-bottom:.6rem;color:var(--muted)}
+.phone-row{padding:.55rem;margin:.4rem 0;border:1px solid var(--border);border-radius:.3rem;overflow-wrap:anywhere}
+.phone-row[data-focus]{color:var(--accent);border-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 18%,transparent)}
+@media(prefers-reduced-motion:reduce){.photo .pin,.photo .led{animation:none!important}}
 nav{justify-content:space-between;margin-top:.75rem}
 #progress{color:var(--muted);font-variant-numeric:tabular-nums}
 #next{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:var(--accent)}
 [hidden]{display:none!important}
-@media(max-width:41rem){.boot{grid-template-columns:1fr}.boot figure{max-width:15rem}}
+@media(max-width:41rem){.boot,.scene-step{grid-template-columns:1fr}.boot figure{max-width:13rem}}
 </style>
 </head>
 <body>
@@ -47,13 +59,15 @@ nav{justify-content:space-between;margin-top:.75rem}
 </div></header>
 
 <section class="step boot" id="step-1" aria-labelledby="heading-1">
-<div><h1 id="heading-1">Hold BOOT</h1><p id="intro">With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.</p></div>
+<div><h1 id="heading-1">Hold BOOT</h1><p id="intro">With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.</p><button id="demo" class="demo" type="button">Show the LED</button><div id="demo-result" role="status"></div></div>
 <figure>
-<div class="photo"><img src="setup-assets/esp32-c3-supermini.png" width="497" height="603" alt="ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button."><span class="pin" aria-hidden="true"></span><span class="pin-label" aria-hidden="true">BOOT</span></div>
-<figcaption><a href="https://esphome.atmyworkshop.online/devices/esp32-c3-super-mini/">My ESPHome Workshop</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <span id="photo-note">Rotated photo</span></figcaption>
+<div class="photo" id="board-photo"><img src="setup-assets/supermini.webp" width="960" height="1218" alt="ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button."><span class="pin" aria-hidden="true"></span><span class="led" aria-hidden="true"></span></div>
 </figure>
 </section>
-<section class="step" id="later" hidden aria-labelledby="later-heading"><h1 id="later-heading"></h1><div id="instructions"></div></section>
+<section class="step scene-step" id="later" hidden aria-labelledby="later-heading">
+<div><h1 id="later-heading"></h1><div id="instructions"></div></div>
+<div class="phone" aria-hidden="true"><div class="phone-ui"><div id="phone-label" class="phone-label"></div><div id="phone-rows"></div></div></div>
+</section>
 <nav aria-label="Setup steps" id="navigation" hidden>
 <button type="button" id="back">← Back</button>
 <span id="progress" aria-live="polite"></span>
@@ -66,7 +80,10 @@ const copy = {
   en: {
     boot: 'Hold BOOT',
     intro: 'With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.',
-    photo: 'Rotated photo',
+    demo: 'Show the LED', holding: 'Holding BOOT for five seconds…', blink: 'The blue LED blinks. Release BOOT.',
+    scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
+      ['Wi-Fi setup', 'Home Wi-Fi', 'Connect device'], ['Connection details', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
+      ['Home Wi-Fi', 'Open saved dashboard link', 'C3 AdBlock · Connected']],
     alt: 'ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button.',
     back: '← Back', next: 'Next →', done: 'Full manual ↗', light: 'Switch to light mode', dark: 'Switch to dark mode', nav: 'Setup steps', preferences: 'Display preferences',
     steps: [
@@ -79,7 +96,10 @@ const copy = {
   id: {
     boot: 'Tahan tombol BOOT',
     intro: 'Saat ESP32-C3 SuperMini menyala, tahan <strong>tombol BOOT di sebelah kiri</strong> selama sekitar <strong>lima detik</strong>. Lepaskan saat <strong>LED biru mulai berkedip</strong>.',
-    photo: 'Foto diputar',
+    demo: 'Peragakan LED', holding: 'Menahan BOOT selama lima detik…', blink: 'LED biru berkedip. Lepaskan BOOT.',
+    scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
+      ['Pengaturan Wi-Fi', 'Wi-Fi rumah', 'Connect device'], ['Informasi koneksi', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
+      ['Wi-Fi rumah', 'Buka tautan dasbor', 'C3 AdBlock · Terhubung']],
     alt: 'ESP32-C3 SuperMini dengan port USB di atas. Tombol BOOT ada di sebelah kiri.',
     back: '← Kembali', next: 'Lanjut →', done: 'Panduan lengkap ↗', light: 'Beralih ke mode terang', dark: 'Beralih ke mode gelap', nav: 'Langkah pengaturan', preferences: 'Preferensi tampilan',
     steps: [
@@ -118,12 +138,23 @@ function render(step, focus = false) {
   $('later').hidden = step === 1;
   $('heading-1').textContent = text.boot;
   $('intro').innerHTML = text.intro;
-  $('photo-note').textContent = text.photo;
+  $('demo').textContent = text.demo;
+  const demo = $('board-photo').dataset.demo;
+  $('demo-result').textContent = demo === 'holding' ? text.holding : demo === 'blink' ? text.blink : '';
   document.querySelector('figure img').alt = text.alt;
   if (step > 1) {
     const [title, instructions] = text.steps[step - 2];
     $('later-heading').textContent = title;
     $('instructions').innerHTML = instructions;
+    const [label, ...rows] = text.scenes[step - 2];
+    $('phone-label').textContent = label;
+    $('phone-rows').replaceChildren(...rows.map((value, i) => {
+      const row = document.createElement('div');
+      row.className = 'phone-row';
+      row.toggleAttribute('data-focus', i === 0);
+      row.textContent = value;
+      return row;
+    }));
   }
   $('back').hidden = step === 1;
   $('progress').textContent = step + ' / ' + stepCount;
@@ -140,12 +171,17 @@ async function navigate() {
   const run = ++transition;
   for (const panel of [$('step-1'), $('later')]) for (const animation of panel.getAnimations()) animation.cancel();
   if (step === current) return;
+  const direction = step > current ? 1 : -1;
+  clearTimeout(demoTimer);
+  delete $('board-photo').dataset.demo;
+  $('demo').disabled = false;
   const outgoing = $(current === 1 ? 'step-1' : 'later');
-  if (!reduced.matches) await outgoing.animate([{opacity:1},{opacity:0}],{duration:130,fill:'forwards'}).finished.catch(() => {});
+  if (!reduced.matches) await outgoing.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(' + (-direction * 14) + 'px)'}],{duration:155,fill:'forwards'}).finished.catch(() => {});
   if (run !== transition) return;
   for (const panel of [$('step-1'), $('later')]) for (const animation of panel.getAnimations()) animation.cancel();
   render(step,true);
-  if (!reduced.matches) $(step === 1 ? 'step-1' : 'later').animate([{opacity:0},{opacity:1}],{duration:180});
+  if (!reduced.matches) $(step === 1 ? 'step-1' : 'later').animate([{opacity:0,transform:'translateX(' + (direction * 20) + 'px)'},
+    {opacity:1,transform:'translateX(0)'}],{duration:290,easing:'cubic-bezier(.2,.7,.3,1)'});
 }
 for (const button of document.querySelectorAll('[data-lang]')) button.onclick = () => {
   language = button.dataset.lang;
@@ -161,6 +197,17 @@ $('back').onclick = () => { if (current > 1) location.hash = 'step-' + (current 
 $('next').onclick = () => {
   if (current === stepCount) location.href = language === 'id' ? 'manual/id/' : 'manual/';
   else location.hash = 'step-' + (current + 1);
+};
+let demoTimer;
+$('demo').onclick = () => {
+  $('demo').disabled = true;
+  $('board-photo').dataset.demo = 'holding';
+  $('demo-result').textContent = copy[language].holding;
+  demoTimer = setTimeout(() => {
+    $('board-photo').dataset.demo = 'blink';
+    $('demo-result').textContent = copy[language].blink;
+    $('demo').disabled = false;
+  }, 5000);
 };
 window.addEventListener('hashchange',navigate);
 render(Number(/^#step-([1-5])$/.exec(location.hash)?.[1]) || 1);
