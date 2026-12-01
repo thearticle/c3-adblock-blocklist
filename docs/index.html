@@ -43,6 +43,8 @@ figure{margin:0;max-width:21rem;width:100%;justify-self:center}
 .phone-row{padding:.55rem;margin:.4rem 0;border:1px solid var(--border);border-radius:.3rem;overflow-wrap:anywhere}
 .phone-row[data-focus]{color:var(--accent);border-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 18%,transparent)}
 @media(prefers-reduced-motion:reduce){.photo .pin,.photo .led{animation:none!important}}
+#dashboard-screen{width:min(100%,23rem,42svh);max-width:none}
+#dashboard-screen img{display:block;width:100%;height:auto;border-radius:.65rem}
 nav{justify-content:space-between;margin-top:.75rem}
 #progress{color:var(--muted);font-variant-numeric:tabular-nums}
 #next{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:var(--accent)}
@@ -78,9 +80,9 @@ nav button{padding-inline:0}
 .wifi-gallery figure{flex:0 0 min(79%,16rem);scroll-snap-align:start;margin:0;width:auto;max-width:none}
 .wifi-gallery img{display:block;width:100%;height:auto;border-radius:.45rem}
 .wifi-gallery figcaption{margin:.45rem 0 0}
-.scene-step:is([data-step="2"],[data-step="3"]){display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1rem;max-width:54rem}
-.scene-step:is([data-step="2"],[data-step="3"]) > div:first-child{text-align:center}
-.scene-step:is([data-step="2"],[data-step="3"]) p{margin:.65rem auto}
+.scene-step:is([data-step="2"],[data-step="3"],[data-step="4"]){display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1rem;max-width:54rem}
+.scene-step:is([data-step="2"],[data-step="3"],[data-step="4"]) > div:first-child{text-align:center}
+.scene-step:is([data-step="2"],[data-step="3"],[data-step="4"]) p{margin:.65rem auto}
 .wifi-gallery{width:min(100%,56rem);margin:0 auto;border:0;background:none}
 .wifi-gallery figure:first-child{margin-inline-start:auto}
 .wifi-gallery figure:last-child{margin-inline-end:auto}
@@ -96,9 +98,8 @@ nav button{padding-inline:0}
 .chrome-tap{--tap:31.5% 5.5% 62.5%}
 .network-tap{--tap:46% 2.5% 18.5%}
 .password-tap{--tap:79% 5.5% 14%}
-.copy-tap{--tap:77.5% 5.5% 16.5%}
-#connected-screen{width:min(100%,27rem);max-width:none}
-#connected-screen img{display:block;width:100%;height:auto;border-radius:.65rem}
+.copy-tap{--tap:85.5% 5.5% 8%}
+.finish-tap{--tap:83.5% 5.5% 11.5%}
 </style>
 </head>
 <body>
@@ -127,7 +128,11 @@ nav button{padding-inline:0}
 <figure><div class="wifi-shot network-tap"><img loading="lazy" src="setup-assets/choose-home-network.webp" width="676" height="1078" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
 <figure><img loading="lazy" src="setup-assets/setup-connected.webp" width="676" height="1087" alt=""><figcaption></figcaption></figure>
 </div>
-<figure id="connected-screen" class="wifi-shot copy-tap" hidden><img loading="lazy" src="setup-assets/setup-connection-details.webp" width="638" height="1120" alt=""><span class="tap-target" aria-hidden="true"></span></figure>
+<div id="connected-screen" class="wifi-gallery" tabindex="0" role="region" aria-label="Before and after copying connection details" hidden>
+<figure><div class="wifi-shot copy-tap"><img loading="lazy" src="setup-assets/step4-before-copy.webp" width="676" height="1077" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
+<figure><div class="wifi-shot finish-tap"><img loading="lazy" src="setup-assets/step4-after-copy.webp" width="676" height="1437" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
+</div>
+<figure id="dashboard-screen" hidden><img loading="lazy" src="setup-assets/dashboard-connected.webp" width="520" height="1160" alt=""></figure>
 <div class="phone" id="sample-phone" aria-hidden="true"><div class="phone-ui"><div id="phone-label" class="phone-label"></div><div id="phone-rows"></div></div></div>
 </section>
 <nav aria-label="Setup steps" id="navigation" hidden>
@@ -143,38 +148,42 @@ const copy = {
     boot: 'Hold BOOT',
     intro: 'With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.',
     demo: 'Show the LED', holding: 'Holding BOOT for five seconds…', blink: 'The blue LED blinks. Release BOOT.',
-    chromeLabel: 'Chrome Wi-Fi setup screenshots', chromeCaptions: ['Wi-Fi setup in Chrome. Enter your network password and tap Connect device.', 'Choose your home network from the list.', 'After Connect device succeeds, the connection details appear.'], connectedAlt: 'The connection details screen shows the Wi-Fi MAC, device IP, dashboard link, and Copy button.',
+    chromeLabel: 'Chrome Wi-Fi setup screenshots', chromeCaptions: ['Wi-Fi setup in Chrome. Enter your network password and tap Connect device.', 'Choose your home network from the list.', 'After Connect device succeeds, the connection details appear.'], connectedLabel: 'Before and after copying connection details', connectedCaptions: ['1. Tap Copy. Finish stays hidden until you do.', '2. Take a screenshot, then tap Finish and open dashboard.'],
+    dashboardAlt: 'C3 AdBlock dashboard showing Active and Connected after setup.',
     galleryLabel: 'Android setup screenshots',
     captions: ['1. Tap the C3-AdBlock network.', '2. On the Android sign-in page, tap Continue in Chrome.', '3. Android may show this browser prompt.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
       ['Wi-Fi setup', 'Home Wi-Fi', 'Connect device'], ['Connection details', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
-      ['Home Wi-Fi', 'Open saved dashboard link', 'C3 AdBlock · Connected']],
+      ['Home Wi-Fi', 'Open saved dashboard link', 'C3 AdBlock · Connected'], ['Router · LAN DHCP', 'Address Reservation', 'ESP32 Wi-Fi MAC → current IPv4']],
     alt: 'ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button.',
     back: '← Back', next: 'Next →', done: 'Full manual ↗', light: 'Switch to light mode', dark: 'Switch to dark mode', nav: 'Setup steps', preferences: 'Display preferences',
     steps: [
       ['Join the setup hotspot', '<p>Tap <code>C3-AdBlock-XXXX</code> in Android’s Wi-Fi list. If it already says <strong>Connected</strong>, tap the row to sign in.</p><p>Android opens <strong>Sign in to C3-AdBlock</strong>. Tap <strong>Continue in Chrome</strong>. If this browser prompt appears while you’re connected to your C3-AdBlock hotspot, tap <strong>Continue anyway via browser</strong>.</p>'],
       ['Connect to home Wi-Fi', '<p>In Chrome, open the setup page. If needed, visit <a href="http://192.168.4.1/">192.168.4.1</a> in Chrome while still on the hotspot.</p><p>Pick your <strong>2.4 GHz</strong> home network or enter its name manually. Enter its password and tap <strong>Connect device</strong>.</p><p>Wait for the setup page to show the dashboard IP. If the device reports an authentication error, check your password and try again.</p>'],
-      ['Save the connection details', '<p>Tap <strong>Copy MAC, IP and dashboard link</strong> and take a screenshot. You can use the Wi-Fi MAC later for a router reservation.</p><p><strong>Finish and open dashboard</strong> appears after you tap Copy. Tap it when the details are saved.</p>'],
-      ['Open your dashboard', '<p>When the setup hotspot turns off, reconnect your phone to your <strong>home Wi-Fi</strong> if it does not switch back automatically.</p><p>Return to your browser. If the dashboard has not opened, paste the saved dashboard link. The full manual covers installation, router reservations and DNS settings.</p>'],
+      ['Save the connection details', '<p>Tap <strong>Copy MAC, IP and dashboard link</strong> and take a screenshot. You can use the Wi-Fi MAC later for a router reservation.</p><p><strong>Finish and open dashboard</strong> appears after you tap Copy. Take a screenshot before you tap it.</p><p>Finish turns off the ESP32 setup hotspot. Your phone should switch back to <strong>home Wi-Fi</strong>. If it doesn’t, select your home network in Wi-Fi settings.</p>'],
+      ['Open your dashboard', '<p>When the setup hotspot turns off, reconnect your phone to your <strong>home Wi-Fi</strong> if it does not switch back automatically.</p><p>Return to your browser. If the dashboard has not opened, paste the saved dashboard link. When you see <strong>Active</strong> and <strong>Connected</strong>, setup succeeded. Next, reserve the device’s IP in your router.</p>'],
+      ['Reserve the ESP32’s IP', '<p>In the router that assigns IP addresses, open <strong>DHCP Reservation</strong>, sometimes called <strong>DHCP Binding</strong> or <strong>Static DHCP</strong>.</p><p>Match the saved <strong>Wi-Fi MAC</strong> to the ESP32’s current IPv4, then reserve that address and save. On the ZTE F672Y, look under <strong>Local Network → LAN → IPv4 → DHCP Binding</strong>.</p><p>Restart the ESP32 and confirm the dashboard still opens at the same address. <a href="manual/#router">Router setup details</a></p>'],
     ],
   },
   id: {
     boot: 'Tahan tombol BOOT',
     intro: 'Saat ESP32-C3 SuperMini menyala, tahan <strong>tombol BOOT di sebelah kiri</strong> selama sekitar <strong>lima detik</strong>. Lepaskan saat <strong>LED biru mulai berkedip</strong>.',
     demo: 'Peragakan LED', holding: 'Menahan BOOT selama lima detik…', blink: 'LED biru berkedip. Lepaskan BOOT.',
-    chromeLabel: 'Tangkapan layar pengaturan Wi-Fi di Chrome', chromeCaptions: ['Pengaturan Wi-Fi di Chrome. Masukkan kata sandi lalu tekan Connect device.', 'Pilih jaringan Wi-Fi rumah dari daftar.', 'Setelah Connect device berhasil, informasi koneksi akan muncul.'], connectedAlt: 'Halaman informasi koneksi menampilkan MAC Wi-Fi, IP perangkat, tautan dasbor, dan tombol Copy.',
+    chromeLabel: 'Tangkapan layar pengaturan Wi-Fi di Chrome', chromeCaptions: ['Pengaturan Wi-Fi di Chrome. Masukkan kata sandi lalu tekan Connect device.', 'Pilih jaringan Wi-Fi rumah dari daftar.', 'Setelah Connect device berhasil, informasi koneksi akan muncul.'], connectedLabel: 'Sebelum dan sesudah menyalin informasi koneksi', connectedCaptions: ['1. Tekan Copy. Tombol Finish baru muncul setelahnya.', '2. Ambil tangkapan layar, lalu tekan Finish and open dashboard.'],
+    dashboardAlt: 'Dasbor C3 AdBlock menampilkan Active dan Connected setelah pengaturan.',
     galleryLabel: 'Tangkapan layar pengaturan Android',
     captions: ['1. Tekan jaringan C3-AdBlock.', '2. Pada halaman masuk Android, tekan Continue in Chrome.', '3. Android mungkin menampilkan konfirmasi untuk membuka browser.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
       ['Pengaturan Wi-Fi', 'Wi-Fi rumah', 'Connect device'], ['Informasi koneksi', 'Copy MAC, IP and dashboard link', 'Finish and open dashboard'],
-      ['Wi-Fi rumah', 'Buka tautan dasbor', 'C3 AdBlock · Terhubung']],
+      ['Wi-Fi rumah', 'Buka tautan dasbor', 'C3 AdBlock · Terhubung'], ['Router · DHCP LAN', 'Reservasi alamat', 'MAC Wi-Fi ESP32 → IPv4 saat ini']],
     alt: 'ESP32-C3 SuperMini dengan port USB di atas. Tombol BOOT ada di sebelah kiri.',
     back: '← Kembali', next: 'Lanjut →', done: 'Panduan lengkap ↗', light: 'Beralih ke mode terang', dark: 'Beralih ke mode gelap', nav: 'Langkah pengaturan', preferences: 'Preferensi tampilan',
     steps: [
       ['Sambungkan ke hotspot pengaturan', '<p>Tekan <code>C3-AdBlock-XXXX</code> pada daftar Wi-Fi Android. Jika sudah tertulis <strong>Terhubung</strong>, tekan baris jaringan untuk masuk.</p><p>Android membuka halaman <strong>Sign in to C3-AdBlock</strong>. Tekan <strong>Continue in Chrome</strong>. Jika konfirmasi ini muncul saat Anda tersambung ke hotspot C3-AdBlock, tekan <strong>Continue anyway via browser</strong>.</p>'],
       ['Sambungkan ke Wi-Fi rumah', '<p>Buka halaman pengaturan di Chrome. Jika perlu, kunjungi <a href="http://192.168.4.1/">192.168.4.1</a> di Chrome saat masih tersambung ke hotspot.</p><p>Pilih jaringan Wi-Fi rumah <strong>2,4 GHz</strong> atau ketik namanya secara manual. Masukkan kata sandi lalu tekan <strong>Connect device</strong>.</p><p>Tunggu hingga halaman menampilkan IP dasbor. Jika muncul kesalahan autentikasi, periksa kata sandi dan coba lagi.</p>'],
-      ['Simpan informasi koneksi', '<p>Tekan <strong>Copy MAC, IP and dashboard link</strong> dan ambil tangkapan layar. MAC Wi-Fi dapat digunakan untuk reservasi IP di router.</p><p>Tombol <strong>Finish and open dashboard</strong> muncul setelah Anda menekan Copy. Tekan tombol tersebut setelah menyimpan informasinya.</p>'],
-      ['Buka dasbor Anda', '<p>Saat hotspot pengaturan mati, sambungkan kembali ponsel ke <strong>Wi-Fi rumah</strong> jika belum beralih secara otomatis.</p><p>Kembali ke browser. Jika dasbor belum terbuka, tempel tautan dasbor yang disimpan. Panduan lengkap mencakup instalasi, reservasi IP, dan pengaturan DNS.</p>'],
+      ['Simpan informasi koneksi', '<p>Tekan <strong>Copy MAC, IP and dashboard link</strong> dan ambil tangkapan layar. MAC Wi-Fi dapat digunakan untuk reservasi IP di router.</p><p>Tombol <strong>Finish and open dashboard</strong> muncul setelah Anda menekan Copy. Ambil tangkapan layar sebelum menekan tombol tersebut.</p><p>Finish mematikan hotspot ESP32. Ponsel akan mencoba kembali ke <strong>Wi-Fi rumah</strong>. Jika belum beralih, pilih jaringan rumah di pengaturan Wi-Fi.</p>'],
+      ['Buka dasbor Anda', '<p>Saat hotspot pengaturan mati, sambungkan kembali ponsel ke <strong>Wi-Fi rumah</strong> jika belum beralih secara otomatis.</p><p>Kembali ke browser. Jika dasbor belum terbuka, tempel tautan dasbor yang disimpan. Jika terlihat <strong>Active</strong> dan <strong>Connected</strong>, pengaturan berhasil. Selanjutnya, reservasi IP perangkat di router.</p>'],
+      ['Reservasi IP ESP32', '<p>Di router yang membagikan alamat IP, buka <strong>DHCP Reservation</strong>. Nama menunya juga bisa <strong>DHCP Binding</strong> atau <strong>Static DHCP</strong>.</p><p>Cocokkan <strong>MAC Wi-Fi</strong> yang disimpan dengan IPv4 ESP32 saat ini, lalu reservasi alamat tersebut dan simpan. Pada ZTE F672Y, buka <strong>Local Network → LAN → IPv4 → DHCP Binding</strong>.</p><p>Nyalakan ulang ESP32 dan pastikan dasbor masih terbuka pada alamat yang sama. <a href="manual/id/#router">Panduan pengaturan router</a></p>'],
     ],
   },
 };
@@ -188,7 +197,7 @@ function pref(key,value) {
 }
 let language = pref('language') === 'id' ? 'id' : 'en';
 let theme = pref('theme') === 'light' ? 'light' : 'dark';
-const stepCount = 5;
+const stepCount = copy.en.steps.length + 1;
 let current = 1;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 function render(step, focus = false) {
@@ -206,14 +215,19 @@ function render(step, focus = false) {
   $('later').hidden = step === 1;
   $('later').dataset.step = step;
   $('wifi-gallery').hidden = step !== 2;
-  $('sample-phone').hidden = step !== 5;
+  $('sample-phone').hidden = step !== 6;
+  $('dashboard-screen').hidden = step !== 5;
+  $('dashboard-screen').querySelector('img').alt = text.dashboardAlt;
   $('chrome-screen').hidden = step !== 3;
   $('chrome-screen').setAttribute('aria-label', text.chromeLabel);
   $('chrome-screen').querySelectorAll('figcaption').forEach((caption, i) => {
     caption.textContent = text.chromeCaptions[i];
   });
   $('connected-screen').hidden = step !== 4;
-  $('connected-screen').querySelector('img').alt = text.connectedAlt;
+  $('connected-screen').setAttribute('aria-label',text.connectedLabel);
+  $('connected-screen').querySelectorAll('figcaption').forEach((caption,i) => {
+    caption.textContent = text.connectedCaptions[i];
+  });
   $('wifi-gallery').setAttribute('aria-label', text.galleryLabel);
   $('wifi-gallery').querySelectorAll('figcaption').forEach((caption, i) => {
     caption.textContent = text.captions[i];
@@ -249,7 +263,7 @@ function render(step, focus = false) {
 }
 let transition = 0;
 async function navigate() {
-  const step = Number(/^#step-([1-5])$/.exec(location.hash)?.[1]) || 1;
+  const step = Number(/^#step-([1-6])$/.exec(location.hash)?.[1]) || 1;
   const run = ++transition;
   for (const panel of [$('step-1'), $('later')]) for (const animation of panel.getAnimations()) animation.cancel();
   if (step === current) return;
@@ -292,7 +306,7 @@ $('demo').onclick = () => {
   }, 5000);
 };
 window.addEventListener('hashchange',navigate);
-render(Number(/^#step-([1-5])$/.exec(location.hash)?.[1]) || 1);
+render(Number(/^#step-([1-6])$/.exec(location.hash)?.[1]) || 1);
 $('navigation').hidden = false;
 </script>
 </body>
