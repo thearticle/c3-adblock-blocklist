@@ -89,6 +89,9 @@ nav button{padding-inline:0}
 .wifi-shot{position:relative}
 .tap-target{position:absolute;inset:71% 4% 4% 4%;border:3px solid #baff56;border-radius:.55rem;box-shadow:0 0 0 2px #080d08,0 0 15px #baff5660;pointer-events:none}
 .wifi-gallery figcaption{text-align:center}
+#chrome-screen{width:min(100%,30rem);max-width:none}
+#chrome-screen img{display:block;width:100%;height:auto;border-radius:.65rem}
+#chrome-screen .tap-target{inset:42% 5.5% 41%}
 </style>
 </head>
 <body>
@@ -111,7 +114,7 @@ nav button{padding-inline:0}
 <figure><div class="wifi-shot"><img loading="lazy" src="setup-assets/join-hotspot.webp" width="548" height="311" alt=""><span class="tap-target" aria-hidden="true"></span></div><figcaption></figcaption></figure>
 <figure><img loading="lazy" src="setup-assets/android-sign-in.webp" width="640" height="899" alt=""><figcaption></figcaption></figure>
 </div>
-<figure id="chrome-screen" hidden><img loading="lazy" src="setup-assets/setup-in-chrome.webp" width="640" height="892" alt="" style="display:block;width:100%;height:auto"></figure>
+<figure id="chrome-screen" class="wifi-shot" hidden><img loading="lazy" src="setup-assets/continue-in-chrome.webp" width="676" height="344" alt="Continue in Chrome outlined on the Wi-Fi setup page."><span class="tap-target" aria-hidden="true"></span></figure>
 <div class="phone" id="sample-phone" aria-hidden="true"><div class="phone-ui"><div id="phone-label" class="phone-label"></div><div id="phone-rows"></div></div></div>
 </section>
 <nav aria-label="Setup steps" id="navigation" hidden>
@@ -127,6 +130,7 @@ const copy = {
     boot: 'Hold BOOT',
     intro: 'With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.',
     demo: 'Show the LED', holding: 'Holding BOOT for five seconds…', blink: 'The blue LED blinks. Release BOOT.',
+    chromeAlt: 'Continue in Chrome outlined on the Wi-Fi setup page.',
     galleryLabel: 'Android setup screenshots',
     captions: ['1. Tap the C3-AdBlock network.', '2. Android opens the sign-in page.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
@@ -145,6 +149,7 @@ const copy = {
     boot: 'Tahan tombol BOOT',
     intro: 'Saat ESP32-C3 SuperMini menyala, tahan <strong>tombol BOOT di sebelah kiri</strong> selama sekitar <strong>lima detik</strong>. Lepaskan saat <strong>LED biru mulai berkedip</strong>.',
     demo: 'Peragakan LED', holding: 'Menahan BOOT selama lima detik…', blink: 'LED biru berkedip. Lepaskan BOOT.',
+    chromeAlt: 'Tombol Continue in Chrome ditandai pada halaman pengaturan Wi-Fi.',
     galleryLabel: 'Tangkapan layar pengaturan Android',
     captions: ['1. Tekan jaringan C3-AdBlock.', '2. Android membuka halaman masuk.'],
     scenes: [['Wi-Fi', 'C3-AdBlock-XXXX', '192.168.4.1 · Continue in Chrome'],
@@ -190,6 +195,7 @@ function render(step, focus = false) {
   $('wifi-gallery').hidden = step !== 2;
   $('sample-phone').hidden = step === 2 || step === 3;
   $('chrome-screen').hidden = step !== 3;
+  $('chrome-screen').querySelector('img').alt = text.chromeAlt;
   $('wifi-gallery').setAttribute('aria-label', text.galleryLabel);
   $('wifi-gallery').querySelectorAll('figcaption').forEach((caption, i) => {
     caption.textContent = text.captions[i];
