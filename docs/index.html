@@ -1,34 +1,170 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>C3 AdBlock · Family Setup Guide</title>
-<meta name="description" content="Install C3 AdBlock and configure DHCP reservations on your home router.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Connect your C3 AdBlock SuperMini to home Wi-Fi, one step at a time.">
+<title>C3 AdBlock · Family Setup</title>
 <style>
-:root{color-scheme:dark;--bg:#0b130f;--panel:#141f18;--line:#2d4033;--text:#e9f2e8;--muted:#bdcdc0;--lime:#c2fa78}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.65 system-ui,sans-serif}main{max-width:54rem;margin:auto;padding:2rem 1.15rem 4rem}header{margin:1.5rem 0 2rem}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(2.5rem,7vw,4.5rem);margin:.25em 0}h2{font-size:1.65rem;margin:.2em 0 .55em}p{margin:.55rem 0 1rem}a{color:var(--lime);text-underline-offset:.25em}.label,code{font-family:ui-monospace,monospace}.label{color:var(--lime);font-weight:700}code{overflow-wrap:anywhere;color:var(--lime)}nav{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.25rem}nav a{padding:.25rem .65rem;border:1px solid var(--line);border-radius:.3rem}section{background:var(--panel);border:1px solid var(--line);border-radius:.65rem;padding:clamp(1rem,4vw,1.7rem);margin:1rem 0;scroll-margin-top:1rem}ol,ul{padding-left:1.35rem}li+li{margin-top:.55rem}aside{border-left:3px solid var(--lime);padding:.1rem .8rem;color:var(--muted)}footer{color:var(--muted);margin-top:1.75rem}a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+:root{color-scheme:dark;--bg:#080d08;--panel:#111a0f;--border:#364e26;--text:#e7f3da;--muted:#a0b38c;--accent:#baff56;--on-accent:#111a0f}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f9f3;--panel:#fff;--border:#a5b79a;--text:#182b16;--muted:#4d6245;--accent:#315c16;--on-accent:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,sans-serif}
+main{max-width:63rem;margin:auto;padding:0 clamp(1rem,4vw,2rem) 2rem}
+header,nav,.controls{display:flex;align-items:center;gap:.55rem}
+header{justify-content:space-between;flex-wrap:wrap;min-height:4.6rem;border-bottom:1px solid var(--border);margin-bottom:clamp(1rem,4vw,2.3rem)}
+.brand,h1,code{font-family:"Courier New",monospace}
+.brand{font-weight:700}
+button{min-height:44px;border:1px solid var(--border);border-radius:.35rem;background:var(--panel);color:var(--text);padding:.45rem .7rem;font:inherit;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a,code{color:var(--accent);overflow-wrap:anywhere}
+a{text-underline-offset:.2em}
+.step{border:1px solid var(--border);background:var(--panel);border-radius:.7rem;padding:clamp(1rem,4vw,2.3rem);min-height:15rem}
+.boot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,21rem);align-items:center;gap:clamp(1rem,4vw,2.6rem)}
+h1{font-size:clamp(1.55rem,4vw,2.65rem);line-height:1.15;margin:0 0 .7rem;letter-spacing:-.04em}
+p{margin:.65rem 0;max-width:45ch}strong{color:var(--accent)}
+figure{margin:0;max-width:21rem;width:100%;justify-self:center}
+.photo{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.5rem}
+.photo img{display:block;width:100%;height:auto}
+.pin{position:absolute;left:42.3%;top:51.4%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #baff56;border-radius:50%;box-shadow:0 0 0 2px #132006}
+.pin-label{position:absolute;left:8%;top:51.4%;transform:translateY(-50%);padding:.1em .4em;background:#142305;color:#dfffad;border-radius:.2rem;font:700 clamp(.7rem,2.4vw,1rem) "Courier New",monospace}
+figcaption{color:var(--muted);font-size:.75rem;margin-top:.35rem}
+nav{justify-content:space-between;margin-top:.75rem}
+#progress{color:var(--muted);font-variant-numeric:tabular-nums}
+#next{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:var(--accent)}
+[hidden]{display:none!important}
+@media(max-width:41rem){.boot{grid-template-columns:1fr}.boot figure{max-width:15rem}}
 </style>
+</head>
+<body>
 <main>
-<header><div class="label">C3 ADBLOCK / HOME NETWORK</div><h1>Family setup guide</h1><p>Flash a blank ESP32-C3, find it on Wi-Fi, and give it a stable address before switching your household DNS.</p>
-<nav aria-label="Guide sections"><a href="manual/">Full manual · EN / ID</a><a href="#install">Install</a><a href="#ipv4">IPv4 binding</a><a href="#ipv6">IPv6</a><a href="#verify">Test &amp; roll back</a><a href="fleet/">Fleet dashboard</a><a href="domains/">Domain list</a><a href="blocklist/">Blocklist editor</a></nav></header>
-<section id="install"><h2>Install the board</h2>
-<ol><li>Plug one blank <strong>4 MB ESP32-C3</strong> into Windows with a USB data cable. Run the privately supplied <code>C3-AdBlock-Setup.exe</code> and wait for <strong>Install complete</strong>.</li>
-<li>Record the <strong>Wi-Fi MAC</strong> and the unique <code>c3adblock-XXXXXX.local</code> hostname shown by the installer.</li>
-<li>Join the board's <code>C3-AdBlock-XXXX</code> Wi-Fi network and open <a href="http://192.168.4.1/">192.168.4.1</a>. Select the home's <strong>2.4 GHz</strong> Wi-Fi and enter its password in the setup portal.</li>
-<li>After the board restarts, return to home Wi-Fi. Press <strong>Enter</strong> in the installer to find the IP or open the printed hostname. If discovery fails, match the printed MAC in the router's DHCP lease table.</li></ol>
-<aside>The installer and its companion <code>Board login.txt</code> contain admin credentials. Keep both private. Each copy of the installer uses the same passwords across boards flashed with that copy.</aside></section>
-<section id="ipv4"><h2>Reserve an IPv4 address</h2>
-<p>For IndiHome, Biznet, and MyRepublic, configure the router that provides <strong>LAN DHCP</strong>. On Windows, <code>ipconfig /all</code> shows it under <strong>DHCP Server</strong> for the active adapter. If a separate router or mesh handles DHCP, use its settings.</p>
-<ol><li>On the tested ZTE F672Y, open <strong>Local Network → LAN → IPv4 → DHCP Binding</strong>. On other routers, look for <strong>Address Reservation</strong>, <strong>Static DHCP</strong>, or <strong>DHCP Binding</strong>.</li><li>Confirm the board's current IPv4 belongs to its printed MAC in the lease table. Add or edit the entry for that MAC and reserve the current IPv4. Save the entry.</li><li>Power-cycle only the board and confirm its dashboard opens at the same IP. Use a stable 5 V USB power source.</li></ol></section>
-<section id="ipv6"><h2>Check IPv6 DNS</h2>
-<p><strong>This firmware needs only an IPv4 reservation.</strong> It can answer AAAA lookups for IPv6 destinations over IPv4.</p>
-<ul><li>Under <strong>LAN → IPv6</strong>, look for DNS advertised by <strong>Router Advertisements (RDNSS)</strong> or <strong>DHCPv6</strong>. If the router advertises a separate IPv6 resolver, clients can send queries there and bypass C3 AdBlock.</li><li>Keep IPv6 connectivity enabled. If IPv6 DNS filtering is needed, use an IPv6-capable filtering resolver.</li><li>For other devices that support stateful DHCPv6, use the actual DUID from the router's IPv6 lease table if the router offers IPv6 reservations. A Wi-Fi MAC alone is insufficient to identify the DUID.</li></ul>
-<p><a href="https://www.rfc-editor.org/info/rfc8106/">RDNSS reference</a> · <a href="https://www.rfc-editor.org/info/rfc9915/">DHCPv6 reference</a></p></section>
-<section id="verify"><h2>Test, then switch household DNS</h2>
-<ol><li>On a test PC, run <code>nslookup -type=A example.com BOARD_IP</code> and <code>nslookup -type=A ads.youtube.com BOARD_IP</code>. Replace <code>BOARD_IP</code> with the reserved address. The first should return a normal address and the second should return <code>0.0.0.0</code>.</li>
-<li>In the board dashboard, open <strong>Settings → Remote blocklist updates → Fetch now</strong>. The installer preloads the <a href="https://github.com/thearticle/c3-adblock-blocklist">GitHub blocklist</a> and checks it every 24 hours of uptime.</li>
-<li>Record the original LAN DNS settings. Change <strong>LAN DHCP Primary DNS</strong> to the reserved IPv4. On the tested ZTE, set <strong>ISP DNS</strong> off and apply the DHCP Server settings. Reconnect one client and confirm its queries appear on the dashboard.</li></ol>
-<aside>If LAN DNS is locked, use per-device DNS on supported clients or ask your ISP about LAN DHCP DNS controls. If the board goes offline and household DNS stops working, restore the original LAN DNS settings and reconnect clients.</aside></section>
-<footer><a href="https://github.com/thearticle/c3-adblock-blocklist">Blocklist repository</a></footer>
+<header><span class="brand">C3 AdBlock</span><div class="controls" aria-label="Display preferences" id="preferences">
+<button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+<button type="button" data-lang="id" lang="id" aria-label="Bahasa Indonesia" aria-pressed="false">ID</button>
+<button type="button" id="theme" aria-label="Switch to light mode" title="Switch to light mode">☀</button>
+</div></header>
+
+<section class="step boot" id="step-1" aria-labelledby="heading-1">
+<div><h1 id="heading-1">Hold BOOT</h1><p id="intro">With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.</p></div>
+<figure>
+<div class="photo"><img src="setup-assets/esp32-c3-supermini.png" width="497" height="603" alt="ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button."><span class="pin" aria-hidden="true"></span><span class="pin-label" aria-hidden="true">BOOT</span></div>
+<figcaption><a href="https://esphome.atmyworkshop.online/devices/esp32-c3-super-mini/">My ESPHome Workshop</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <span id="photo-note">Rotated photo</span></figcaption>
+</figure>
+</section>
+<section class="step" id="later" hidden aria-labelledby="later-heading"><h1 id="later-heading"></h1><div id="instructions"></div></section>
+<nav aria-label="Setup steps" id="navigation" hidden>
+<button type="button" id="back">← Back</button>
+<span id="progress" aria-live="polite"></span>
+<button type="button" id="next">Next →</button>
+</nav>
 </main>
+
+<script>
+const copy = {
+  en: {
+    boot: 'Hold BOOT',
+    intro: 'With your ESP32-C3 SuperMini powered on, hold the <strong>BOOT button on the left</strong> for about <strong>five seconds</strong>. Release it when the <strong>blue LED starts blinking</strong>.',
+    photo: 'Rotated photo',
+    alt: 'ESP32-C3 SuperMini with the USB port at the top. BOOT is the left button.',
+    back: '← Back', next: 'Next →', done: 'Full manual ↗', light: 'Switch to light mode', dark: 'Switch to dark mode', nav: 'Setup steps', preferences: 'Display preferences',
+    steps: [
+      ['Join the setup hotspot', '<p>On your phone, join <code>C3-AdBlock-XXXX</code> in Wi-Fi settings. The last four characters identify your board.</p><p>Open <a href="http://192.168.4.1/">192.168.4.1</a>. On Android, tap <strong>Continue in Chrome</strong> if you see it, or open that address in your regular browser while still on the hotspot.</p>'],
+      ['Connect to home Wi-Fi', '<p>Pick your <strong>2.4 GHz</strong> home network or enter its name manually. Enter its password and tap <strong>Connect device</strong>.</p><p>Wait for the setup page to show the dashboard IP. If the device reports an authentication error, check your password and try again.</p>'],
+      ['Save the connection details', '<p>Tap <strong>Copy MAC, IP and dashboard link</strong> and take a screenshot. You can use the Wi-Fi MAC later for a router reservation.</p><p><strong>Finish and open dashboard</strong> appears after you tap Copy. Tap it when the details are saved.</p>'],
+      ['Open your dashboard', '<p>When the setup hotspot turns off, reconnect your phone to your <strong>home Wi-Fi</strong> if it does not switch back automatically.</p><p>Return to your browser. If the dashboard has not opened, paste the saved dashboard link. The full manual covers installation, router reservations and DNS settings.</p>'],
+    ],
+  },
+  id: {
+    boot: 'Tahan tombol BOOT',
+    intro: 'Saat ESP32-C3 SuperMini menyala, tahan <strong>tombol BOOT di sebelah kiri</strong> selama sekitar <strong>lima detik</strong>. Lepaskan saat <strong>LED biru mulai berkedip</strong>.',
+    photo: 'Foto diputar',
+    alt: 'ESP32-C3 SuperMini dengan port USB di atas. Tombol BOOT ada di sebelah kiri.',
+    back: '← Kembali', next: 'Lanjut →', done: 'Panduan lengkap ↗', light: 'Beralih ke mode terang', dark: 'Beralih ke mode gelap', nav: 'Langkah pengaturan', preferences: 'Preferensi tampilan',
+    steps: [
+      ['Sambungkan ke hotspot pengaturan', '<p>Di pengaturan Wi-Fi ponsel, sambungkan ke <code>C3-AdBlock-XXXX</code>. Empat karakter terakhir menandai perangkat Anda.</p><p>Buka <a href="http://192.168.4.1/">192.168.4.1</a>. Di Android, tekan <strong>Continue in Chrome</strong> jika tersedia, atau buka alamat tersebut di browser saat masih terhubung ke hotspot.</p>'],
+      ['Sambungkan ke Wi-Fi rumah', '<p>Pilih jaringan Wi-Fi rumah <strong>2,4 GHz</strong> atau ketik namanya secara manual. Masukkan kata sandi lalu tekan <strong>Connect device</strong>.</p><p>Tunggu hingga halaman menampilkan IP dasbor. Jika muncul kesalahan autentikasi, periksa kata sandi dan coba lagi.</p>'],
+      ['Simpan informasi koneksi', '<p>Tekan <strong>Copy MAC, IP and dashboard link</strong> dan ambil tangkapan layar. MAC Wi-Fi dapat digunakan untuk reservasi IP di router.</p><p>Tombol <strong>Finish and open dashboard</strong> muncul setelah Anda menekan Copy. Tekan tombol tersebut setelah menyimpan informasinya.</p>'],
+      ['Buka dasbor Anda', '<p>Saat hotspot pengaturan mati, sambungkan kembali ponsel ke <strong>Wi-Fi rumah</strong> jika belum beralih secara otomatis.</p><p>Kembali ke browser. Jika dasbor belum terbuka, tempel tautan dasbor yang disimpan. Panduan lengkap mencakup instalasi, reservasi IP, dan pengaturan DNS.</p>'],
+    ],
+  },
+};
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+function pref(key,value) {
+  try {
+    if (value !== undefined) localStorage.setItem('c3-family-' + key,value);
+    return localStorage.getItem('c3-family-' + key);
+  } catch { return null; }
+}
+let language = pref('language') === 'id' ? 'id' : 'en';
+let theme = pref('theme') === 'light' ? 'light' : 'dark';
+const stepCount = 5;
+let current = 1;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function render(step, focus = false) {
+  current = step;
+  const text = copy[language];
+  root.lang = language;
+  root.dataset.theme = theme;
+  for (const control of document.querySelectorAll('[data-lang]')) control.setAttribute('aria-pressed', String(control.dataset.lang === language));
+  $('theme').textContent = theme === 'dark' ? '☀' : '☾';
+  $('theme').title = theme === 'dark' ? text.light : text.dark;
+  $('theme').setAttribute('aria-label', $('theme').title);
+  $('preferences').setAttribute('aria-label', text.preferences);
+  $('navigation').setAttribute('aria-label', text.nav);
+  $('step-1').hidden = step !== 1;
+  $('later').hidden = step === 1;
+  $('heading-1').textContent = text.boot;
+  $('intro').innerHTML = text.intro;
+  $('photo-note').textContent = text.photo;
+  document.querySelector('figure img').alt = text.alt;
+  if (step > 1) {
+    const [title, instructions] = text.steps[step - 2];
+    $('later-heading').textContent = title;
+    $('instructions').innerHTML = instructions;
+  }
+  $('back').hidden = step === 1;
+  $('progress').textContent = step + ' / ' + stepCount;
+  $('next').textContent = step === stepCount ? text.done : text.next;
+  if (focus) {
+    const heading = $(step === 1 ? 'heading-1' : 'later-heading');
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+}
+let transition = 0;
+async function navigate() {
+  const step = Number(/^#step-([1-5])$/.exec(location.hash)?.[1]) || 1;
+  const run = ++transition;
+  for (const panel of [$('step-1'), $('later')]) for (const animation of panel.getAnimations()) animation.cancel();
+  if (step === current) return;
+  const outgoing = $(current === 1 ? 'step-1' : 'later');
+  if (!reduced.matches) await outgoing.animate([{opacity:1},{opacity:0}],{duration:130,fill:'forwards'}).finished.catch(() => {});
+  if (run !== transition) return;
+  for (const panel of [$('step-1'), $('later')]) for (const animation of panel.getAnimations()) animation.cancel();
+  render(step,true);
+  if (!reduced.matches) $(step === 1 ? 'step-1' : 'later').animate([{opacity:0},{opacity:1}],{duration:180});
+}
+for (const button of document.querySelectorAll('[data-lang]')) button.onclick = () => {
+  language = button.dataset.lang;
+  pref('language',language);
+  render(current);
+};
+$('theme').onclick = () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  pref('theme',theme);
+  render(current);
+};
+$('back').onclick = () => { if (current > 1) location.hash = 'step-' + (current - 1); };
+$('next').onclick = () => {
+  if (current === stepCount) location.href = language === 'id' ? 'manual/id/' : 'manual/';
+  else location.hash = 'step-' + (current + 1);
+};
+window.addEventListener('hashchange',navigate);
+render(Number(/^#step-([1-5])$/.exec(location.hash)?.[1]) || 1);
+$('navigation').hidden = false;
+</script>
+</body>
 </html>
