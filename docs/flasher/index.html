@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C3 AdBlock / Flash Console</title>
+<style>
+:root{color-scheme:dark;--bg:#080d08;--panel:#101a0e;--line:#354a2a;--text:#ebf5df;--dim:#a8bd9b;--lime:#baff56}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at top,#223916,var(--bg) 62%) fixed;font:15px/1.5 "Courier New",monospace}main{max-width:960px;margin:auto;padding:clamp(16px,5vw,48px)}header{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}h1{font-size:clamp(1.55rem,5vw,2.65rem);margin:16px 0 0}h2{font-size:1rem;margin:0 0 12px}p{color:var(--dim);margin:.55em 0}a{color:var(--lime)}section{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin-top:16px;padding:16px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button,input{font:inherit;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--text);padding:8px 10px}button{cursor:pointer;min-height:42px}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--lime);color:var(--bg);border-color:var(--lime);font-weight:bold}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}#state{color:var(--lime)}pre{font:inherit;margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:6em;max-height:19rem;overflow:auto;background:var(--bg);padding:10px;border-radius:5px}.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.board input{width:100%}.board small{display:block;color:var(--dim);overflow-wrap:anywhere}.board a{overflow-wrap:anywhere}@media(max-width:580px){.board{grid-template-columns:1fr auto}.board label{grid-row:2;grid-column:1/-1}}[hidden]{display:none!important}
+</style>
+<main>
+<header><strong>C3 AdBlock</strong><span id="state">GitHub Pages</span></header>
+<h1>Flash console</h1>
+<p>Identify ESP32-C3 boards, install firmware, and keep a local device inventory.</p>
+<section>
+<h2>USB operations</h2>
+<div id="offline">
+<p>On Windows, open the updated C3 AdBlock installer with its dashboard launcher. It opens this console locally and connects to USB through the installer.</p>
+<p>The inventory here is stored in this browser. Export or import it to move it between the hosted and local consoles.</p>
+</div>
+<div id="online" hidden>
+<p>Connect one 4 MB ESP32-C3 over USB and close serial monitors. Identify reads and backs up the board. Install / reflash writes firmware after a verified backup.</p>
+<div class="actions"><button id="identify">Identify board</button><button id="flash" class="primary">Install / reflash</button></div>
+<pre id="log" aria-label="USB operation log">Ready.</pre>
+</div>
+</section>
+<section>
+<h2>Device inventory <span id="count">0</span></h2>
+<p>Use the Wi-Fi MAC for DHCP binding. Give each board a label for your records.</p>
+<div class="actions"><button id="export">Export JSON</button><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<p id="notice" role="status"></p><div id="boards"></div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id)
+const key = 'c3-flash-inventory-v1'
+const valid = mac => typeof mac === 'string' && /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(mac)
+const url = mac => 'http://c3adblock-' + mac.slice(9).replaceAll(':','').toLowerCase() + '.local/'
+let inventory = new Map()
+function merge(rows) {
+  if (!Array.isArray(rows) || rows.some(row => !row || !valid(row.mac))) throw new Error('Use a JSON inventory exported by this console.')
+  for (const row of rows) {
+    const clean = field => typeof row[field] === 'string' ? row[field].slice(0,120) : ''
+    inventory.set(row.mac,{mac:row.mac,label:clean('label'),result:clean('result'),seen:clean('seen')})
+  }
+}
+function save() {
+  try { localStorage.setItem(key,JSON.stringify([...inventory.values()])) }
+  catch { el('notice').textContent = 'Local storage is unavailable. Export JSON to keep this inventory.' }
+}
+function render() {
+  el('count').textContent = '(' + inventory.size + ')'
+  el('boards').replaceChildren()
+  for (const row of inventory.values()) {
+    const card = document.createElement('div')
+    card.className = 'board'
+    const details = document.createElement('div')
+    const mac = document.createElement('strong')
+    mac.textContent = row.mac
+    const link = document.createElement('a')
+    link.href = url(row.mac)
+    link.textContent = 'Dashboard'
+    const meta = document.createElement('small')
+    meta.textContent = [row.result,row.seen].filter(Boolean).join(' / ')
+    details.append(mac, ' ',link,meta)
+    const label = document.createElement('label')
+    const field = document.createElement('input')
+    field.setAttribute('aria-label','Label for ' + row.mac)
+    field.placeholder = 'Board label'
+    field.maxLength = 120
+    field.value = row.label
+    field.oninput = () => {row.label = field.value; save()}
+    label.append(field)
+    const remove = document.createElement('button')
+    remove.textContent = 'Remove'
+    remove.onclick = () => {if(confirm('Remove ' + row.mac + ' from this inventory?')) { inventory.delete(row.mac); save(); render() }}
+    card.append(details,label,remove)
+    el('boards').append(card)
+  }
+}
+try { merge(JSON.parse(localStorage.getItem(key) || '[]')) } catch {}
+render()
+el('export').onclick = () => {
+  const object = URL.createObjectURL(new Blob([JSON.stringify([...inventory.values()],null,2)],{type:'application/json'}))
+  const link = document.createElement('a')
+  link.href = object
+  link.download = 'c3-adblock-inventory.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(object),1000)
+}
+el('import').onclick = () => el('file').click()
+el('file').onchange = async () => {
+  try {
+    const file = el('file').files[0]
+    if (!file) return
+    if (file.size > 2_000_000) throw new Error('Choose an inventory under 2 MB.')
+    merge(JSON.parse(await file.text())); save(); render()
+    el('notice').textContent = 'Inventory imported.'
+  } catch (error) { el('notice').textContent = error.message }
+  finally { el('file').value = '' }
+}
+const token = new URLSearchParams(location.hash.slice(1)).get('usb')
+if (location.hostname === '127.0.0.1' && token) {
+  el('offline').hidden = true
+  el('online').hidden = false
+  el('state').textContent = 'Local USB'
+  async function call(path, method = 'GET') {
+    const response = await fetch(path,{method,headers:{'X-C3-Session':token},cache:'no-store'})
+    if (!response.ok) throw new Error(await response.text())
+    return response.json()
+  }
+  async function run(action) {
+    const buttons = [el('identify'),el('flash')]
+    buttons.forEach(button => button.disabled = true)
+    el('log').textContent = 'Starting...'
+    try {
+      await call('/api/' + action,'POST')
+      while (true) {
+        const status = await call('/api/status')
+        el('log').textContent = status.log
+        el('log').scrollTop = el('log').scrollHeight
+        if (!status.busy) {
+          if (valid(status.mac)) {
+            const label = inventory.get(status.mac)?.label || ''
+            merge([{mac:status.mac,label,result:status.result,seen:new Date().toLocaleString()}])
+            save(); render()
+          }
+          break
+        }
+        await new Promise(resolve => setTimeout(resolve,350))
+      }
+    } catch (error) { el('log').textContent = error.message }
+    finally { buttons.forEach(button => button.disabled = false) }
+  }
+  el('identify').onclick = () => run('identify')
+  el('flash').onclick = () => { if (confirm('Install firmware on the single connected ESP32-C3?')) run('flash') }
+}
+</script>
+</html>
