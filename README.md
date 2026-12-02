@@ -1,6 +1,8 @@
 # C3 AdBlock blocklist
 
-The stable download is https://raw.githubusercontent.com/thearticle/c3-adblock-blocklist/main/blocklist.bin
+[Central blocklist feed](https://raw.githubusercontent.com/thearticle/c3-adblock-blocklist/main/blocklist.bin) · [Web flasher](https://thearticle.github.io/c3-adblock-blocklist/flasher/)
+
+The web flasher uses the USB companion configured on this PC.
 
 The current Android-first ESP32-C3 feed contains **199,889 sorted 40-bit FNV-1a entries** (999,445 bytes). It combines the Android games baseline, ABPindo DNS rules, selected ad and tracker endpoints, and HaGeZi Pro Mini, Pop-Up Ads, and Gambling Mini. The build was checked against 46 protected and compatibility-held hostnames.
 
