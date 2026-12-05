@@ -1,27 +1,47 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com https://adguardteam.github.io; base-uri 'none'">
-<title>C3 AdBlock Domain List</title>
-<style>
-:root{color-scheme:dark;--ink:#080d08;--panel:#111a0f;--line:#364e26;--accent:#baff56;--text:#e7f3da;--muted:#a0b38c}
-*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font:15px/1.55 "Courier New",monospace}
-main{max-width:760px;margin:auto;padding:20px 14px}h1{color:var(--accent);font-size:clamp(22px,5vw,29px);margin:10px 0}p{margin:.45rem 0;color:var(--muted)}p strong,time,a{color:var(--accent)}
-section{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:12px}input,button{min-height:42px;font:inherit;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 9px}input{width:100%}button{cursor:pointer;color:var(--accent)}button:disabled{opacity:.5;cursor:default}
-ol{margin:.55rem 0;padding-left:3.5rem;max-height:55vh;overflow:auto;border-block:1px solid var(--line)}li{padding:.3rem .5rem;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}li:last-child{border-bottom:0}
-.paging{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:.85rem}.paging span{text-align:center}small{color:var(--muted)}
-</style>
-</head><body><main>
-<a href="../">Family setup guide</a>
-<h1>Published domain list</h1>
-<p>Last blocklist update <time id="updated">Loading…</time></p>
-<p><strong id="total">–</strong> entries</p>
-<section aria-label="Browse the published blocklist">
-<input type="search" id="search" placeholder="Search domain names or hashes" aria-label="Search domain names or hashes" disabled>
-<ol id="entries" aria-label="Published domain entries" tabindex="0"></ol>
-<div class="paging"><button id="prev" disabled>‹ Previous</button><span id="range" role="status">Loading…</span><button id="next" disabled>Next ›</button></div>
-<p><small id="names" role="status">The published binary stores hashes. Where public sources match, domain names are shown.</small></p>
-</section>
-</main><script type="module" src="./view.mjs"></script></body></html>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'">
+<title>Blocklist dashboard · C3 AdBlock</title>
+<link rel="stylesheet" href="./dashboard.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../"><span aria-hidden="true">C3</span> AdBlock</a><a class="download" href="https://raw.githubusercontent.com/thearticle/c3-adblock-blocklist/main/blocklist.bin">Download .bin <span aria-hidden="true">↓</span></a></div></header>
+<main>
+  <div class="hero">
+    <p class="eyebrow">PUBLIC DNS BLOCKLIST</p>
+    <h1>Blocklist dashboard</h1>
+    <p>Explore the advertising and tracking domains blocked by C3 AdBlock.</p>
+  </div>
+  <div class="metrics">
+    <div><span>Published entries</span><strong id="total">—</strong></div>
+    <div><span>Identified domains</span><strong id="matched">—</strong></div>
+    <div><span>Feed size</span><strong id="size">—</strong></div>
+    <div><span>Last blocklist update</span><time id="updated">Loading…</time></div>
+  </div>
+  <div class="workspace">
+    <aside class="panel coverage" aria-labelledby="coverage-title">
+      <div class="panel-heading"><h2 id="coverage-title">Coverage</h2><p>Filter by the source or purpose of each rule.</p></div>
+      <div id="categories"></div>
+      <p class="coverage-note">Each entry has one category based on its source or documented purpose. A parent domain rule can cover many subdomains.</p>
+    </aside>
+    <section class="panel directory" aria-labelledby="directory-title">
+      <div class="panel-heading"><h2 id="directory-title">Domain directory</h2><p id="selection">All published entries</p></div>
+      <div class="search-row">
+        <label class="search-label"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search domains or hashes" aria-label="Search domains or hashes" disabled></label>
+        <button id="reset" type="button" hidden>Clear filters</button>
+      </div>
+      <div class="table-wrap" tabindex="0" aria-label="Published blocklist entries">
+        <table><thead><tr><th scope="col">Domain or hash</th><th scope="col">Category</th></tr></thead><tbody id="entries"><tr><td colspan="2">Loading published entries…</td></tr></tbody></table>
+      </div>
+      <div class="paging"><span id="range" role="status">Loading…</span><div><button id="prev" type="button" disabled>Previous</button><button id="next" type="button" disabled>Next</button></div></div>
+      <p id="names" class="directory-note" role="status">Entries without a verified domain name appear as hashes.</p>
+    </section>
+  </div>
+</main>
+<script type="module" src="./view.mjs"></script>
+</body>
+</html>
