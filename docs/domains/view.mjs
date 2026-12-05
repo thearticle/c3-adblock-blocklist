@@ -1,4 +1,4 @@
-import {decodeBlocklist, hashDomain, sourceDomains} from '../blocklist/blocklist-core.mjs';
+import {capacity, decodeBlocklist, hashDomain, sourceDomains} from '../blocklist/blocklist-core.mjs';
 import {loadRepository, loadBlocklistUpdate} from '../blocklist/github.mjs';
 
 const $ = id => document.getElementById(id);
@@ -17,7 +17,7 @@ const definitions = new Map([
   ['g', ['Gambling sites & ads', 'HaGeZi Gambling Mini rules for betting-related domains.']],
   ['u', ['Unclassified', 'Entries without a category in the coverage snapshot.']],
 ]);
-let rows = [], filtered = [], selected = '', page = 0, debounce;
+let rows = [], filtered = [], selected = '', network = '', page = 0, debounce;
 const categoryButtons = new Map();
 const hex = hash => hash.toString(16).padStart(10, '0');
 
@@ -41,7 +41,7 @@ function render() {
     const category = row.insertCell().appendChild(document.createElement('span'));
     category.className = 'badge';
     category.dataset.category = entry.code;
-    category.textContent = definitions.get(entry.code)[0];
+    category.textContent = entry.network || definitions.get(entry.code)[0];
   }
   if (!end) {
     const cell = fragment.appendChild(document.createElement('tr')).insertCell();
@@ -55,11 +55,34 @@ function render() {
   $('next').disabled = end >= filtered.length;
 }
 
+function selectCategory(code) {
+  selected = code;
+  network = '';
+  const details = $('breakdown');
+  details.replaceChildren();
+  details.hidden = !code;
+  if (code) {
+    const summary = details.appendChild(document.createElement('p'));
+    summary.textContent = definitions.get(code)[1];
+  }
+  if (code === 'a') {
+    const counts = new Map();
+    for (const row of rows) if (row.network) counts.set(row.network, (counts.get(row.network) || 0) + 1);
+    const select = details.appendChild(document.createElement('select'));
+    select.setAttribute('aria-label', 'Android ad network');
+    select.add(new Option('All Android ad networks', ''));
+    for (const [name, total] of [...counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0])))
+      select.add(new Option(name + ' · ' + number.format(total), name));
+    select.onchange = () => { network = select.value; filter(); };
+  }
+  filter();
+}
+
 function filter() {
   const query = $('search').value.trim().toLowerCase();
   const hashQuery = /^(?:0x)?[a-f0-9]{2,10}$/.test(query);
   const hashTerm = query.replace(/^0x/, '');
-  filtered = rows.filter(row => (!selected || row.code === selected) &&
+  filtered = rows.filter(row => (!selected || row.code === selected) && (!network || row.network === network) &&
     (!query || row.name?.includes(query) || (hashQuery && hex(row.hash).includes(hashTerm))));
   $('selection').textContent = definitions.get(selected)?.[0] || 'All published entries';
   $('reset').hidden = !selected && !query;
@@ -87,7 +110,7 @@ function renderCategories() {
     const bar = button.appendChild(document.createElement('i'));
     bar.setAttribute('aria-hidden','true');
     bar.appendChild(document.createElement('span')).style.width = (100 * total / rows.length) + '%';
-    button.onclick = () => { selected = code; filter(); };
+    button.onclick = () => selectCategory(code);
     categoryButtons.set(code, button);
     $('categories').append(button);
   }
@@ -118,6 +141,14 @@ async function load() {
     }
   }
   $('total').textContent = number.format(hashes.size);
+  const used = hashes.size / capacity * 100;
+  const ring = $('capacity-ring');
+  ring.style.setProperty('--progress', used + '%');
+  ring.setAttribute('aria-valuemax', String(capacity));
+  ring.setAttribute('aria-valuenow', String(hashes.size));
+  ring.setAttribute('aria-valuetext', used.toFixed(1) + '% used');
+  $('capacity-percent').textContent = used.toFixed(1) + '%';
+  $('capacity-detail').textContent = number.format(capacity - hashes.size) + ' slots free';
   $('size').textContent = (bytes.length / 1024).toFixed(1) + ' KiB';
   const coverage = await coverageRequest;
   const names = new Map(), ambiguous = new Set(), classifications = new Map();
@@ -156,7 +187,7 @@ async function load() {
       }
     } catch { /* Unmatched entries remain searchable by hash. */ }
   }
-  rows = Array.from(hashes, hash => ({hash, name:names.get(hash), code:classifications.get(hash) || 'u'}));
+  rows = Array.from(hashes, hash => ({hash, name:names.get(hash), code:classifications.get(hash) || 'u', network:classifications.get(hash) === 'a' ? coverage.androidNetworks?.[hex(hash)] : null}));
   rows.sort((a,b) => a.name && b.name ? a.name.localeCompare(b.name) : a.name ? -1 : b.name ? 1 : a.hash - b.hash);
   $('matched').textContent = number.format(names.size);
   const remaining = hashes.size - names.size;
@@ -167,7 +198,7 @@ async function load() {
 }
 
 $('search').oninput = () => { clearTimeout(debounce); debounce = setTimeout(filter, 120); };
-$('reset').onclick = () => { clearTimeout(debounce); selected = ''; $('search').value = ''; filter(); };
+$('reset').onclick = () => { clearTimeout(debounce); $('search').value = ''; selectCategory(''); };
 $('prev').onclick = () => { if (page > 0) { page--; render(); } };
 $('next').onclick = () => { if ((page + 1) * pageSize < filtered.length) { page++; render(); } };
 load();

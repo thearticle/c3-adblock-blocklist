@@ -9,15 +9,31 @@
 <link rel="stylesheet" href="./dashboard.css">
 </head>
 <body>
-<header class="top"><div><a class="brand" href="../"><span aria-hidden="true">C3</span> AdBlock</a><a class="download" href="https://raw.githubusercontent.com/thearticle/c3-adblock-blocklist/main/blocklist.bin">Download .bin <span aria-hidden="true">↓</span></a></div></header>
-<main>
-  <div class="hero">
-    <p class="eyebrow">PUBLIC DNS BLOCKLIST</p>
-    <h1>Blocklist dashboard</h1>
-    <p>Explore the advertising and tracking domains blocked by C3 AdBlock.</p>
+<header class="top"><div>
+  <a class="brand" href="../" aria-label="C3 AdBlock home"><span aria-hidden="true">C3</span></a>
+  <div class="heading"><p class="eyebrow">PUBLIC DNS BLOCKLIST</p><h1>Blocklist dashboard</h1></div>
+  <div class="header-actions">
+    <a class="download" href="https://raw.githubusercontent.com/thearticle/c3-adblock-blocklist/main/blocklist.bin">Download .bin <span aria-hidden="true">↓</span></a>
+    <div class="appearance">
+      <button id="appearance" type="button" aria-label="Appearance" aria-controls="palettes" aria-expanded="false" title="Appearance">◉</button>
+      <div id="palettes" class="palettes" hidden>
+        <button data-palette="forest" type="button" aria-label="Forest" title="Forest"></button>
+        <button data-palette="ocean" type="button" aria-label="Ocean" title="Ocean"></button>
+        <button data-palette="violet" type="button" aria-label="Violet" title="Violet"></button>
+        <button data-palette="amber" type="button" aria-label="Amber" title="Amber"></button>
+        <button data-palette="rose" type="button" aria-label="Rose" title="Rose"></button>
+      </div>
+    </div>
+    <button id="light-mode" type="button" aria-label="Light mode" title="Light mode" aria-pressed="false">☀</button>
+    <button id="ink-mode" type="button" aria-label="Ink mode" title="Ink mode" aria-pressed="false">◐</button>
   </div>
+</div></header>
+<main>
   <div class="metrics">
-    <div><span>Published entries</span><strong id="total">—</strong></div>
+    <div class="capacity-card">
+      <div class="capacity-ring" id="capacity-ring" role="meter" aria-label="Blocklist capacity" aria-valuemin="0"><span id="capacity-percent">—</span></div>
+      <div><span>Published entries</span><strong id="total">—</strong><small id="capacity-detail">Checking capacity…</small></div>
+    </div>
     <div><span>Identified domains</span><strong id="matched">—</strong></div>
     <div><span>Feed size</span><strong id="size">—</strong></div>
     <div><span>Last blocklist update</span><time id="updated">Loading…</time></div>
@@ -30,6 +46,7 @@
     </aside>
     <section class="panel directory" aria-labelledby="directory-title">
       <div class="panel-heading"><h2 id="directory-title">Domain directory</h2><p id="selection">All published entries</p></div>
+      <div id="breakdown" class="breakdown" hidden></div>
       <div class="search-row">
         <label class="search-label"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search domains or hashes" aria-label="Search domains or hashes" disabled></label>
         <button id="reset" type="button" hidden>Clear filters</button>
@@ -42,6 +59,7 @@
     </section>
   </div>
 </main>
+<script type="module" src="./appearance.mjs"></script>
 <script type="module" src="./view.mjs"></script>
 </body>
 </html>
