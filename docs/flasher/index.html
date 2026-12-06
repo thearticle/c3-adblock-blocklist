@@ -11,6 +11,21 @@
 <header><strong>C3 AdBlock</strong><span id="state">GitHub Pages</span></header>
 <h1>Flash console</h1>
 <p>Identify ESP32-C3 boards, install firmware, and keep a local device inventory. Fresh installs include the 199,889-entry Android-first blocklist.</p>
+<section aria-labelledby="browser-heading">
+<h2 id="browser-heading">Flash directly over USB</h2>
+<p>On Android, open this page in Chrome and connect one 4 MB ESP32-C3 using a data cable or USB OTG adapter.</p>
+<div class="actions"><label for="factory-image">Choose your C3 AdBlock factory image (.bin)</label><input id="factory-image" type="file" accept=".bin"></div>
+<p id="factory-status" role="status">Select the verified r4 factory image.</p>
+<p><label><input id="factory-confirm" type="checkbox" disabled> I understand that a factory install clears this board’s saved Wi-Fi, password and custom rules.</label></p>
+<esp-web-install-button id="browser-install" hidden>
+<button slot="activate" class="primary" type="button">Connect &amp; factory install</button>
+<span slot="unsupported">USB flashing is unavailable in this browser. Try Android Chrome or a supported desktop browser.</span>
+<span slot="not-allowed">USB flashing requires HTTPS.</span>
+</esp-web-install-button>
+<p>After installation, follow the <a href="../">Wi-Fi setup guide</a>. Bind the Wi-Fi MAC shown during setup in your router’s DHCP settings to keep the same dashboard IP.</p>
+<p>For a configured board, use its dashboard’s firmware update to preserve settings.</p>
+</section>
+<script type="module" src="browser-flash.mjs?v=1"></script>
 <section>
 <h2>USB operations</h2>
 <div id="offline">
