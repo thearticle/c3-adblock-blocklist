@@ -37,6 +37,7 @@ function controls() {
   buttons[1].hidden = !loader;
   flash.disabled = busy || !loader || !image;
   pick.disabled = mode.disabled = busy;
+  $("usb-manual-boot").disabled = busy || Boolean(loader);
   dismiss.hidden = busy;
 }
 
@@ -74,14 +75,14 @@ function isUsbClaimError(error) {
   return /claimInterface|unable to claim interface/i.test(error.message);
 }
 
-async function identifyPort(port) {
+async function identifyPort(port, resetMode) {
   for (let attempt = 0; ; attempt++) {
     transport = new Transport(port);
     loader = new ESPLoader({transport, baudrate: 115200, terminal: {
       clean: () => {}, write: append, writeLine: line => append(line + "\n")
     }});
     try {
-      await loader.main();
+      await loader.main(resetMode);
       return;
     } catch (error) {
       if (!useWebUsb || attempt > 0 || !isUsbClaimError(error)) throw error;
@@ -142,7 +143,8 @@ pick.onchange = async () => {
       }
       image = bytes;
       status.textContent = "Verified · r4 · 199,889 domains";
-      stage("identified", "Firmware file verified", "The selected image is ready.", 0);
+      stage("identified", loader ? "Board and file ready" : "Board required",
+        loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap Identify Board to connect the ESP32-C3.", 0);
     } catch (error) {
       if (pick.files[0] === file) status.textContent = error.message;
       stage("error", "Firmware file rejected", error.message, 0);
@@ -162,14 +164,16 @@ buttons[0].onclick = () => run(async () => {
     append("USB device " + id(usbVendorId) + ":" + id(usbProductId) + "\n");
   }
   stage("identify", "Identifying board", "Reading chip, flash size and MAC.");
-  await identifyPort(port);
+  const resetMode = $("usb-manual-boot").checked ? "no_reset" :
+    usbVendorId === 0x303a && usbProductId === 0x1001 ? "usb_reset" : "default_reset";
+  await identifyPort(port, resetMode);
   if (loader.chip.CHIP_NAME !== "ESP32-C3") throw new Error("This installer requires an ESP32-C3.");
   if (await loader.detectFlashSize() !== "4MB") throw new Error("This installer requires a detected 4 MB flash chip.");
   $("usb-chip").textContent = loader.chip.CHIP_NAME;
   $("usb-size").textContent = "4 MB";
   $("usb-mac").textContent = (await loader.chip.readMac(loader)).toUpperCase();
   $("usb-board").hidden = false;
-  stage("identified", "Board identified", "Choose a verified image to install or reflash.", 0);
+  stage("identified", "Board identified", image ? "You can now tap Flash Firmware." : "Choose a verified image to install or reflash.", 0);
 });
 
 buttons[1].onclick = () => run(async () => {

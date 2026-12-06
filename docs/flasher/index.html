@@ -36,7 +36,7 @@
 <button id="usb-identify" disabled>Identify Board</button>
 <button id="usb-disconnect" hidden disabled>Disconnect</button>
 <a href="../">Wi-Fi Setup</a>
-<details class="usb-help"><summary>USB Help</summary><p>Use Android Chrome with a USB OTG data cable. If Chrome cannot connect, hold BOOT, tap RESET, then release BOOT and retry.</p></details>
+<details class="usb-help"><summary>USB Help</summary><p>Use Android Chrome with a USB OTG data cable. If identification stalls, hold BOOT, tap RST once, then release BOOT. Enable Manual BOOT mode and tap Identify Board again.</p><label><input type="checkbox" id="usb-manual-boot"> Manual BOOT mode</label></details>
 </div>
 <aside id="usb-terminal" class="terminal" hidden aria-label="USB terminal">
 <details id="usb-terminal-details">
@@ -52,7 +52,7 @@
 <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="install">Install</button></div></form>
 </dialog>
 </section>
-<script type="module" src="browser-flash.mjs?v=5"></script>
+<script type="module" src="browser-flash.mjs?v=6"></script>
 <details class="legacy"><summary>Windows companion and device inventory</summary>
 <section>
 <h2>USB operations</h2>
