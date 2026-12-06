@@ -1,49 +1,211 @@
-const expectedHash = "c531b3b22fa2be5ac26482e5d56ac1ddc45acb9625aa57f57bea5344b463b976";
-const image = document.getElementById("factory-image");
-const confirm = document.getElementById("factory-confirm");
-const install = document.getElementById("browser-install");
-const status = document.getElementById("factory-status");
-let manifestUrl;
-let imageUrl;
+const imageHash = "c531b3b22fa2be5ac26482e5d56ac1ddc45acb9625aa57f57bea5344b463b976";
+const $ = id => document.getElementById(id);
+const pick = $("factory-image");
+const buttons = ["identify", "disconnect", "reflash", "factory"].map(name => $("usb-" + name));
+const android = /Android/.test(navigator.userAgent);
+const useWebUsb = android || !navigator.serial;
+const supported = isSecureContext && Boolean(useWebUsb ? navigator.usb : navigator.serial);
+let requestPort, ESPLoader, Transport, MD5, transport, loader, image, busy = false;
+let log = "";
 
-confirm.addEventListener("change", () => {
-  install.hidden = !confirm.checked || !manifestUrl;
+function stage(key, title, message, percent = null) {
+  $("usb-stage").parentElement.parentElement.dataset.stage = key;
+  $("usb-stage").textContent = title;
+  $("usb-status").textContent = message;
+  const bar = $("usb-progress");
+  if (percent === null) bar.removeAttribute("value");
+  else bar.value = percent;
+  $("usb-percent").value = percent === null || key === "ready" ? "" : percent + "%";
+}
+
+function controls() {
+  buttons[0].disabled = busy || !requestPort || Boolean(loader);
+  buttons[1].disabled = busy || !loader;
+  buttons[2].disabled = buttons[3].disabled = busy || !loader || !image;
+  pick.disabled = busy;
+}
+
+function append(text) {
+  log = (log + text).slice(-14000);
+  $("usb-log").textContent = log;
+}
+
+async function close(reset) {
+  const current = loader;
+  loader = undefined;
+  if (!transport) return;
+  try {
+    if (reset && current) {
+      await transport.setRTS(true);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      await current.after();
+    }
+  } catch (error) {
+    append("\nReset unavailable: " + error.message);
+  } finally {
+    try { await transport.disconnect(); }
+    catch (error) { append("\nUSB close: " + error.message); }
+    transport = undefined;
+  }
+}
+
+async function run(operation) {
+  busy = true;
+  controls();
+  try { await operation(); }
+  catch (error) {
+    await close(true);
+    const cancelled = error.name === "NotFoundError";
+    stage(cancelled ? "ready" : "error", cancelled ? "USB selection cancelled" : "Operation stopped",
+      cancelled ? "Tap Identify board when you’re ready." : error.message, 0);
+  } finally {
+    busy = false;
+    controls();
+  }
+}
+
+pick.onchange = async () => {
+  image = undefined;
+  controls();
+  const file = pick.files[0];
+  const status = $("factory-status");
+  if (!file) { status.textContent = "Choose your r4 factory image."; return; }
+  status.textContent = "Checking SHA-256…";
+  try {
+    if (file.size !== 0x400000) throw new Error("Choose the full 4 MB r4 factory image.");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    if (pick.files[0] !== file) return;
+    if (Array.from(hash, n => n.toString(16).padStart(2, "0")).join("") !== imageHash) {
+      throw new Error("The file does not match the verified r4 factory image.");
+    }
+    image = bytes;
+    status.textContent = "Verified · r4 · 199,889 domains";
+  } catch (error) {
+    if (pick.files[0] === file) status.textContent = error.message;
+  }
+  controls();
+};
+
+buttons[0].onclick = () => run(async () => {
+  $("usb-board").hidden = true;
+  log = "";
+  $("usb-log").textContent = "";
+  stage("connect", "Choose USB device", "Allow Chrome to access your ESP32-C3.");
+  const port = await requestPort();
+  transport = new Transport(port);
+  loader = new ESPLoader({transport, baudrate: 115200, terminal: {clean: () => {}, write: append, writeLine: line => append(line + "\n")}});
+  stage("identify", "Identifying board", "Reading chip, flash size and MAC.");
+  await loader.main();
+  if (loader.chip.CHIP_NAME !== "ESP32-C3") throw new Error("This installer requires an ESP32-C3.");
+  if (await loader.detectFlashSize() !== "4MB") throw new Error("This installer requires a detected 4 MB flash chip.");
+  $("usb-chip").textContent = loader.chip.CHIP_NAME;
+  $("usb-size").textContent = "4 MB";
+  $("usb-mac").textContent = (await loader.chip.readMac(loader)).toUpperCase();
+  $("usb-board").hidden = false;
+  stage("done", "Board identified", "Choose a verified image to install or reflash.", 100);
 });
 
-image.addEventListener("change", async () => {
-  confirm.checked = false;
-  confirm.disabled = true;
-  install.hidden = true;
-  install.removeAttribute("manifest");
-  if (manifestUrl) URL.revokeObjectURL(manifestUrl);
-  if (imageUrl) URL.revokeObjectURL(imageUrl);
-  manifestUrl = imageUrl = undefined;
-  const file = image.files[0];
-  if (!file) {
-    status.textContent = "Select the verified r4 factory image.";
+buttons[1].onclick = () => run(async () => {
+  await close(true);
+  $("usb-board").hidden = true;
+  stage("ready", "Ready to connect", "", 0);
+});
+
+function otaCrc(bytes) {
+  let crc = 0;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+async function write(data, address, title) {
+  stage("write", title, "Keep the USB cable connected.", 0);
+  await loader.writeFlash({
+    fileArray: [{data, address}], flashSize: "keep", flashMode: "keep", flashFreq: "keep",
+    eraseAll: false, compress: true, calculateMD5Hash: value => MD5(value),
+    reportProgress: (_, written, total) => {
+      if (written >= total) stage("verify", "Verifying flash", "Checking the written bytes against the image.");
+      else {
+        const percent = Math.floor(written * 100 / total);
+        $("usb-progress").value = percent;
+        $("usb-percent").value = percent + "%";
+      }
+    }
+  });
+}
+
+async function reflash() {
+  stage("identify", "Checking installed layout", "Reading the partition table and boot selection.");
+  const table = await loader.readFlash(0x8000, 4096);
+  if (!table.every((value, index) => value === image[0x8000 + index])) {
+    throw new Error("This partition layout requires a factory install.");
+  }
+  const ota = await loader.readFlash(0xe000, 8192);
+  const view = new DataView(ota.buffer, ota.byteOffset, ota.byteLength);
+  const entries = [0, 4096].map(offset => ({
+    offset, seq: view.getUint32(offset, true), state: view.getUint32(offset + 24, true),
+    valid: view.getUint32(offset + 28, true) === otaCrc(ota.subarray(offset, offset + 4))
+  })).filter(entry => entry.valid && entry.seq > 0 && entry.seq < 0xffffffff && ![3, 4].includes(entry.state))
+    .sort((a, b) => b.seq - a.seq);
+  const active = entries[0];
+  if (!active || entries[1]?.seq === active.seq || active.seq >= 0xfffffffe) {
+    throw new Error("Could not establish the active firmware slot. Use the factory installer for recovery.");
+  }
+  const slots = [0x10000, 0x160000];
+  const activeApp = await loader.readFlash(slots[(active.seq - 1) % 2], 0x150000);
+  if (activeApp[0] !== 0xe9 || !new TextDecoder().decode(activeApp).includes("[c3-adblock] booting")) {
+    throw new Error("The active slot could not be identified as C3 AdBlock.");
+  }
+  await write(image.subarray(0x10000, 0x10000 + 1368352), slots[active.seq % 2], "Writing inactive firmware slot");
+  const entry = new Uint8Array(32).fill(255);
+  const next = new DataView(entry.buffer);
+  next.setUint32(0, active.seq + 1, true);
+  next.setUint32(28, otaCrc(entry.subarray(0, 4)), true);
+  // esptool verifies hashes across flash-aligned data. Pad the boot record to a full sector.
+  const sector = new Uint8Array(4096).fill(255);
+  sector.set(entry);
+  await write(sector, 0xe000 + (4096 - active.offset), "Switching boot slot");
+}
+
+buttons[2].onclick = () => run(async () => {
+  await reflash();
+  stage("restart", "Restarting", "Releasing the USB connection.");
+  await close(true);
+  stage("done", "Firmware verified", "The board was sent a restart. Wi-Fi, rules and the installed blocklist were preserved.", 100);
+});
+
+buttons[3].onclick = () => {
+  if (!window.confirm("Factory install erases saved Wi-Fi, login and custom rules. Continue?")) return;
+  run(async () => {
+    await write(image, 0, "Writing factory image");
+    stage("restart", "Restarting", "Releasing the USB connection.");
+    await close(true);
+    stage("done", "Factory image verified", "The board was sent a restart. Follow the Wi-Fi setup guide.", 100);
+  });
+};
+
+async function initialize() {
+  if (!supported) {
+    stage("error", "USB access unavailable", "Open this HTTPS page in Android Chrome or desktop Chrome or Edge.", 0);
     return;
   }
-  status.textContent = "Verifying factory image…";
   try {
-    if (file.size !== 4 * 1024 * 1024) throw new Error("Choose the full 4 MB factory image.");
-    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-    if (image.files[0] !== file) return;
-    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (hash !== expectedHash) throw new Error("This file does not match the verified C3 AdBlock r4 factory image.");
-    await import("https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js");
-    if (image.files[0] !== file) return;
-    imageUrl = URL.createObjectURL(file);
-    const manifest = {
-      name: "C3 AdBlock",
-      version: "flash-2026-12-02-r4",
-      new_install_improv_wait_time: 0,
-      builds: [{chipFamily: "ESP32-C3", parts: [{path: imageUrl, offset: 0}]}]
-    };
-    manifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type: "application/json"}));
-    install.setAttribute("manifest", manifestUrl);
-    status.textContent = "Verified · r4 · 199,889 domains";
-    confirm.disabled = false;
+    const [esp, cryptoJs, usb] = await Promise.all([
+      import("https://esm.sh/esptool-js@0.7.0?bundle"),
+      import("https://esm.sh/crypto-js@4.2.0?bundle"),
+      useWebUsb ? import("https://unpkg.com/esp-web-tools@10.5.2/dist/web/index-rScOpSrP.js") : null
+    ]);
+    ({ESPLoader, Transport} = esp);
+    MD5 = data => cryptoJs.default.MD5(cryptoJs.default.lib.WordArray.create(data)).toString();
+    requestPort = useWebUsb ? usb.i.requestUsbSerialPort : () => navigator.serial.requestPort();
+    stage("ready", "Ready to connect", useWebUsb ? "Using Android USB host access." : "Using browser serial access.", 0);
   } catch (error) {
-    if (image.files[0] === file) status.textContent = error.message;
+    stage("error", "USB tools could not load", error.message, 0);
   }
-});
+  controls();
+}
+
+initialize();
