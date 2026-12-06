@@ -1,4 +1,14 @@
-const imageHash = "c531b3b22fa2be5ac26482e5d56ac1ddc45acb9625aa57f57bea5344b463b976";
+const firmwareImages = {
+  c531b3b22fa2be5ac26482e5d56ac1ddc45acb9625aa57f57bea5344b463b976: {label: "r4 factory", factory: true, appLength: 1368352},
+  "1394d73381b9573158a69abe55736985a5651f9bc3724f3885753d42b112713e": {label: "192.168.1.250 factory", factory: true, appLength: 1368448},
+  "08c6c5873b32e08a3aa582cc92389044c421044fe300734f124835fb0950f947": {label: "192.168.1.250 OTA", factory: false}
+};
+const partitionHash = "2931d641b35b3016cac8785d21c0077dd0b2cc86f0ec9def07ed9dd16ef2ef5c";
+
+async function sha256(bytes) {
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(hash, byte => byte.toString(16).padStart(2, "0")).join("");
+}
 const $ = id => document.getElementById(id);
 const pick = $("factory-image");
 const mode = $("firmware-mode");
@@ -31,11 +41,15 @@ function drawProgress(percent, idle = false) {
   $("usb-percent").value = idle || percent === null || percent === 0 ? "" : percent + "%";
 }
 
+function canFlash() {
+  return !busy && loader && image && (mode.value !== "factory" || image.factory);
+}
+
 function controls() {
   buttons[0].disabled = busy || !requestPort || Boolean(loader);
   buttons[1].disabled = busy || !loader;
   buttons[1].hidden = !loader;
-  flash.disabled = busy || !loader || !image;
+  flash.disabled = !canFlash();
   pick.disabled = mode.disabled = busy;
   $("usb-manual-boot").disabled = busy || Boolean(loader);
   dismiss.hidden = busy;
@@ -120,31 +134,39 @@ async function run(operation) {
 dismiss.onclick = () => { terminal.hidden = true; };
 mode.onchange = () => {
   $("firmware-details").textContent = mode.value === "factory"
-    ? "Installs r4 with 199,889 domains and clears saved settings."
+    ? "Installs a verified 4 MB image with 199,889 domains and clears saved settings."
     : "Updates C3 AdBlock and keeps saved settings and the installed blocklist.";
+  if (image) showFileStatus();
   controls();
 };
+
+function showFileStatus() {
+  $("factory-status").textContent = "Verified ? " + image.label +
+    (mode.value === "factory" && !image.factory ? " ? Choose Firmware-only reflash or select the 4 MB factory image." : "");
+}
 
 pick.onchange = async () => {
   image = undefined;
   controls();
   const file = pick.files[0];
   const status = $("factory-status");
-  if (!file) { status.textContent = "Choose your r4 factory image."; return; }
+  if (!file) { status.textContent = "Choose a verified firmware .bin."; return; }
   await run(async () => {
     stage("validate", "Validating firmware", "Checking the SHA-256 of the selected file.");
     try {
-      if (file.size !== 0x400000) throw new Error("Choose the full 4 MB r4 factory image.");
+      if (![0x400000, 1368448].includes(file.size)) throw new Error("Choose a supported factory or OTA firmware .bin.");
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      const hash = await sha256(bytes);
       if (pick.files[0] !== file) return;
-      if (Array.from(hash, n => n.toString(16).padStart(2, "0")).join("") !== imageHash) {
-        throw new Error("The file does not match the verified r4 factory image.");
+      if (!Object.hasOwn(firmwareImages, hash)) throw new Error("The file does not match a verified firmware image.");
+      image = {...firmwareImages[hash], bytes};
+      showFileStatus();
+      if (mode.value === "factory" && !image.factory) {
+        stage("identified", "OTA image verified", "Select Firmware-only reflash to use this file.", 0);
+      } else {
+        stage("identified", loader ? "Board and file ready" : "Board required",
+          loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap Identify Board to connect the ESP32-C3.", 0);
       }
-      image = bytes;
-      status.textContent = "Verified · r4 · 199,889 domains";
-      stage("identified", loader ? "Board and file ready" : "Board required",
-        loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap Identify Board to connect the ESP32-C3.", 0);
     } catch (error) {
       if (pick.files[0] === file) status.textContent = error.message;
       stage("error", "Firmware file rejected", error.message, 0);
@@ -173,7 +195,7 @@ buttons[0].onclick = () => run(async () => {
   $("usb-size").textContent = "4 MB";
   $("usb-mac").textContent = (await loader.chip.readMac(loader)).toUpperCase();
   $("usb-board").hidden = false;
-  stage("identified", "Board identified", image ? "You can now tap Flash Firmware." : "Choose a verified image to install or reflash.", 0);
+  stage("identified", "Board identified", image && mode.value === "factory" && !image.factory ? "Select Firmware-only reflash for the OTA image." : image ? "You can now tap Flash Firmware." : "Choose a verified image to install or reflash.", 0);
 });
 
 buttons[1].onclick = () => run(async () => {
@@ -210,7 +232,7 @@ async function write(data, address, title, completed = 0, planned = data.length)
 async function reflash() {
   stage("prepare", "Checking installed layout", "Reading the partition table and boot selection.");
   const table = await loader.readFlash(0x8000, 4096);
-  if (!table.every((value, index) => value === image[0x8000 + index])) {
+  if (table.length !== 4096 || await sha256(table) !== partitionHash) {
     throw new Error("This partition layout requires a factory install.");
   }
   const ota = await loader.readFlash(0xe000, 8192);
@@ -229,7 +251,7 @@ async function reflash() {
   if (activeApp[0] !== 0xe9 || !new TextDecoder().decode(activeApp).includes("[c3-adblock] booting")) {
     throw new Error("The active slot could not be identified as C3 AdBlock.");
   }
-  const app = image.subarray(0x10000, 0x10000 + 1368352);
+  const app = image.factory ? image.bytes.subarray(0x10000, 0x10000 + image.appLength) : image.bytes;
   const planned = app.length + 4096;
   await write(app, slots[active.seq % 2], "Writing inactive firmware slot", 0, planned);
   const entry = new Uint8Array(32).fill(255);
@@ -250,15 +272,15 @@ const reflashFirmware = () => run(async () => {
 });
 
 flash.onclick = () => {
-  if (busy || !loader || !image) return;
+  if (!canFlash()) return;
   if (mode.value !== "factory") { reflashFirmware(); return; }
   factoryDialog.returnValue = "";
   factoryDialog.showModal();
 };
 factoryDialog.addEventListener("close", () => {
-  if (factoryDialog.returnValue !== "install" || busy || !loader || !image || mode.value !== "factory") return;
+  if (factoryDialog.returnValue !== "install" || !canFlash() || mode.value !== "factory") return;
   run(async () => {
-    await write(image, 0, "Writing factory image");
+    await write(image.bytes, 0, "Writing factory image");
     stage("restart", "Restarting", "Releasing the USB connection.");
     const restarted = await close(true);
     stage("done", "Factory image verified", restarted ? "Restart requested. Follow the Wi-Fi setup guide." : "Reset unavailable. Restart the board manually, then follow the Wi-Fi setup guide.", 100);
