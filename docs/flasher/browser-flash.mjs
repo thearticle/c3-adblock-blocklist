@@ -2,12 +2,12 @@ const imageHash = "c531b3b22fa2be5ac26482e5d56ac1ddc45acb9625aa57f57bea5344b463b
 const $ = id => document.getElementById(id);
 const pick = $("factory-image");
 const mode = $("firmware-mode");
-const dialog = $("usb-dialog");
+const terminal = $("usb-terminal");
+const flash = $("usb-flash");
 const factoryDialog = $("factory-dialog");
 const dismiss = $("usb-dismiss");
 const board = document.querySelector(".device");
-const ring = document.querySelector(".usb-ring");
-const buttons = ["identify", "disconnect", "reflash", "factory"].map(name => $("usb-" + name));
+const buttons = [$("usb-identify"), $("usb-disconnect")];
 const android = /Android/.test(navigator.userAgent);
 const useWebUsb = android || !navigator.serial;
 const supported = isSecureContext && Boolean(useWebUsb ? navigator.usb : navigator.serial);
@@ -15,11 +15,8 @@ let requestPort, ESPLoader, Transport, MD5, transport, loader, image, busy = fal
 let log = "";
 
 function stage(key, title, message, percent = null) {
-  document.querySelector(".usb-progress").dataset.stage = key;
-  board.dataset.stage = key;
-  if (key === "ready" || key === "done" || key === "error") {
-    $("usb-idle").textContent = message || title;
-  }
+  board.dataset.stage = terminal.dataset.stage = key;
+  $("usb-idle").textContent = key === "ready" ? message || title : title;
   $("usb-stage").textContent = title;
   $("usb-status").textContent = message;
   drawProgress(percent, key === "ready");
@@ -29,25 +26,28 @@ function drawProgress(percent, idle = false) {
   const bar = $("usb-progress");
   if (percent === null) bar.removeAttribute("value");
   else bar.value = percent;
-  ring.toggleAttribute("data-spinning", percent === null);
-  ring.style.setProperty("--arc", (percent ?? 0) / 100 + "turn");
-  $("usb-percent").value = idle ? "" : percent === null ? "…" : percent + "%";
+  board.toggleAttribute("data-spinning", percent === null);
+  board.style.setProperty("--remaining", 100 - (percent ?? 0));
+  $("usb-percent").value = idle || percent === null || percent === 0 ? "" : percent + "%";
 }
 
 function controls() {
   buttons[0].disabled = busy || !requestPort || Boolean(loader);
   buttons[1].disabled = busy || !loader;
-  buttons[2].disabled = buttons[3].disabled = busy || !loader || !image;
   buttons[1].hidden = !loader;
-  buttons[2].hidden = mode.value !== "reflash";
-  buttons[3].hidden = mode.value !== "factory";
+  flash.disabled = busy || !loader || !image;
   pick.disabled = mode.disabled = busy;
   dismiss.hidden = busy;
 }
 
 function append(text) {
+  const output = $("usb-log");
+  const follow = !$("usb-terminal-details").open ||
+    output.scrollHeight - output.scrollTop - output.clientHeight < 24;
   log = (log + text).slice(-14000);
-  $("usb-log").textContent = log;
+  output.textContent = log;
+  $("usb-latest").textContent = log.trim().split(/[\r\n]+/).pop() || "";
+  if (follow) output.scrollTop = output.scrollHeight;
 }
 
 async function close(reset) {
@@ -59,6 +59,7 @@ async function close(reset) {
       await transport.setRTS(true);
       await new Promise(resolve => setTimeout(resolve, 100));
       await current.after();
+      return true;
     }
   } catch (error) {
     append("\nReset unavailable: " + error.message);
@@ -70,12 +71,14 @@ async function close(reset) {
 }
 
 async function run(operation) {
+  if (busy) return;
   busy = true;
   controls();
-  if (!dialog.open) dialog.showModal();
+  terminal.hidden = false;
   try { await operation(); }
   catch (error) {
-    await close(true);
+    await close(false);
+    $("usb-board").hidden = true;
     const cancelled = error.name === "NotFoundError";
     stage(cancelled ? "ready" : "error", cancelled ? "USB selection cancelled" : "Operation stopped",
       cancelled ? "Tap Identify board when you’re ready." : error.message, 0);
@@ -85,8 +88,7 @@ async function run(operation) {
   }
 }
 
-dismiss.onclick = () => dialog.close();
-dialog.addEventListener("cancel", event => { if (busy) event.preventDefault(); });
+dismiss.onclick = () => { terminal.hidden = true; };
 mode.onchange = () => {
   $("firmware-details").textContent = mode.value === "factory"
     ? "Installs r4 with 199,889 domains and clears saved settings."
@@ -100,27 +102,30 @@ pick.onchange = async () => {
   const file = pick.files[0];
   const status = $("factory-status");
   if (!file) { status.textContent = "Choose your r4 factory image."; return; }
-  status.textContent = "Checking SHA-256…";
-  try {
-    if (file.size !== 0x400000) throw new Error("Choose the full 4 MB r4 factory image.");
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    if (pick.files[0] !== file) return;
-    if (Array.from(hash, n => n.toString(16).padStart(2, "0")).join("") !== imageHash) {
-      throw new Error("The file does not match the verified r4 factory image.");
+  await run(async () => {
+    stage("validate", "Validating firmware", "Checking the SHA-256 of the selected file.");
+    try {
+      if (file.size !== 0x400000) throw new Error("Choose the full 4 MB r4 factory image.");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      if (pick.files[0] !== file) return;
+      if (Array.from(hash, n => n.toString(16).padStart(2, "0")).join("") !== imageHash) {
+        throw new Error("The file does not match the verified r4 factory image.");
+      }
+      image = bytes;
+      status.textContent = "Verified · r4 · 199,889 domains";
+      stage("identified", "Firmware file verified", "The selected image is ready.", 0);
+    } catch (error) {
+      if (pick.files[0] === file) status.textContent = error.message;
+      stage("error", "Firmware file rejected", error.message, 0);
     }
-    image = bytes;
-    status.textContent = "Verified · r4 · 199,889 domains";
-  } catch (error) {
-    if (pick.files[0] === file) status.textContent = error.message;
-  }
-  controls();
+  });
 };
 
 buttons[0].onclick = () => run(async () => {
   $("usb-board").hidden = true;
   log = "";
-  $("usb-log").textContent = "";
+  append("");
   stage("connect", "Choose USB device", "Allow Chrome to access your ESP32-C3.");
   const port = await requestPort();
   transport = new Transport(port);
@@ -133,7 +138,7 @@ buttons[0].onclick = () => run(async () => {
   $("usb-size").textContent = "4 MB";
   $("usb-mac").textContent = (await loader.chip.readMac(loader)).toUpperCase();
   $("usb-board").hidden = false;
-  stage("done", "Board identified", "Choose a verified image to install or reflash.", 100);
+  stage("identified", "Board identified", "Choose a verified image to install or reflash.", 0);
 });
 
 buttons[1].onclick = () => run(async () => {
@@ -151,15 +156,16 @@ function otaCrc(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-async function write(data, address, title) {
-  stage("write", title, "Keep the USB cable connected.", 0);
+async function write(data, address, title, completed = 0, planned = data.length) {
+  const percentage = fraction => Math.floor((completed + fraction * data.length) * 100 / planned);
+  stage("write", title, "Keep the USB cable connected.", percentage(0));
   await loader.writeFlash({
     fileArray: [{data, address}], flashSize: "keep", flashMode: "keep", flashFreq: "keep",
     eraseAll: false, compress: true, calculateMD5Hash: value => MD5(value),
     reportProgress: (_, written, total) => {
       if (written >= total) stage("verify", "Verifying flash", "Checking the written bytes against the image.");
       else {
-        const percent = Math.floor(written * 100 / total);
+        const percent = percentage(total > 0 ? written / total : 0);
         drawProgress(percent);
       }
     }
@@ -167,7 +173,7 @@ async function write(data, address, title) {
 }
 
 async function reflash() {
-  stage("identify", "Checking installed layout", "Reading the partition table and boot selection.");
+  stage("prepare", "Checking installed layout", "Reading the partition table and boot selection.");
   const table = await loader.readFlash(0x8000, 4096);
   if (!table.every((value, index) => value === image[0x8000 + index])) {
     throw new Error("This partition layout requires a factory install.");
@@ -188,7 +194,9 @@ async function reflash() {
   if (activeApp[0] !== 0xe9 || !new TextDecoder().decode(activeApp).includes("[c3-adblock] booting")) {
     throw new Error("The active slot could not be identified as C3 AdBlock.");
   }
-  await write(image.subarray(0x10000, 0x10000 + 1368352), slots[active.seq % 2], "Writing inactive firmware slot");
+  const app = image.subarray(0x10000, 0x10000 + 1368352);
+  const planned = app.length + 4096;
+  await write(app, slots[active.seq % 2], "Writing inactive firmware slot", 0, planned);
   const entry = new Uint8Array(32).fill(255);
   const next = new DataView(entry.buffer);
   next.setUint32(0, active.seq + 1, true);
@@ -196,27 +204,29 @@ async function reflash() {
   // esptool verifies hashes across flash-aligned data. Pad the boot record to a full sector.
   const sector = new Uint8Array(4096).fill(255);
   sector.set(entry);
-  await write(sector, 0xe000 + (4096 - active.offset), "Switching boot slot");
+  await write(sector, 0xe000 + (4096 - active.offset), "Switching boot slot", app.length, planned);
 }
 
-buttons[2].onclick = () => run(async () => {
+const reflashFirmware = () => run(async () => {
   await reflash();
   stage("restart", "Restarting", "Releasing the USB connection.");
-  await close(true);
-  stage("done", "Firmware verified", "The board was sent a restart. Wi-Fi, rules and the installed blocklist were preserved.", 100);
+  const restarted = await close(true);
+  stage("done", "Firmware verified", restarted ? "Restart requested. This update writes only firmware and boot metadata." : "Reset unavailable. Restart the board manually.", 100);
 });
 
-buttons[3].onclick = () => {
+flash.onclick = () => {
+  if (busy || !loader || !image) return;
+  if (mode.value !== "factory") { reflashFirmware(); return; }
   factoryDialog.returnValue = "";
   factoryDialog.showModal();
 };
 factoryDialog.addEventListener("close", () => {
-  if (factoryDialog.returnValue !== "install") return;
+  if (factoryDialog.returnValue !== "install" || busy || !loader || !image || mode.value !== "factory") return;
   run(async () => {
     await write(image, 0, "Writing factory image");
     stage("restart", "Restarting", "Releasing the USB connection.");
-    await close(true);
-    stage("done", "Factory image verified", "The board was sent a restart. Follow the Wi-Fi setup guide.", 100);
+    const restarted = await close(true);
+    stage("done", "Factory image verified", restarted ? "Restart requested. Follow the Wi-Fi setup guide." : "Reset unavailable. Restart the board manually, then follow the Wi-Fi setup guide.", 100);
   });
 });
 
