@@ -3,31 +3,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>C3 AdBlock / Flash Console</title>
-<style>
-:root{color-scheme:dark;--bg:#080d08;--panel:#101a0e;--line:#354a2a;--text:#ebf5df;--dim:#a8bd9b;--lime:#baff56}
-*{box-sizing:border-box}body{margin:0;color:var(--text);background:radial-gradient(ellipse at top,#223916,var(--bg) 62%) fixed;font:15px/1.5 "Courier New",monospace}main{max-width:960px;margin:auto;padding:clamp(16px,5vw,48px)}header{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}h1{font-size:clamp(1.55rem,5vw,2.65rem);margin:16px 0 0}h2{font-size:1rem;margin:0 0 12px}p{color:var(--dim);margin:.55em 0}a{color:var(--lime)}section{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin-top:16px;padding:16px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button,input{font:inherit;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--text);padding:8px 10px}button{cursor:pointer;min-height:42px}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--lime);color:var(--bg);border-color:var(--lime);font-weight:bold}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}#state{color:var(--lime)}pre{font:inherit;margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:6em;max-height:19rem;overflow:auto;background:var(--bg);padding:10px;border-radius:5px}.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.board input{width:100%}.board small{display:block;color:var(--dim);overflow-wrap:anywhere}.board a{overflow-wrap:anywhere}@media(max-width:580px){.board{grid-template-columns:1fr auto}.board label{grid-row:2;grid-column:1/-1}}[hidden]{display:none!important}
-</style>
-<link rel="stylesheet" href="usb.css?v=2">
+<link rel="stylesheet" href="usb.css?v=3">
 <main>
-<header><strong>C3 AdBlock</strong><span id="state">GitHub Pages</span></header>
-<h1>Flash console</h1>
-<section class="usb" aria-label="Direct USB flasher">
-<div class="usb-intro"><div class="usb-mark" aria-hidden="true">↯</div><div><h2>ESP32-C3 USB</h2><p>Connect one 4 MB board using Android Chrome and an OTG data cable.</p></div></div>
-<div class="actions"><button id="usb-identify" class="primary" disabled>Identify board</button><button id="usb-disconnect" disabled>Disconnect</button></div>
-<dl id="usb-board" hidden><div><dt>Chip</dt><dd id="usb-chip"></dd></div><div><dt>Flash</dt><dd id="usb-size"></dd></div><div><dt>Wi-Fi MAC</dt><dd id="usb-mac"></dd></div></dl>
-<div class="usb-progress" data-stage="ready">
-<div class="usb-phase"><strong id="usb-stage">Getting ready</strong><output id="usb-percent"></output></div>
-<progress id="usb-progress" max="100" value="0" aria-labelledby="usb-stage"></progress>
-<p id="usb-status" role="status" aria-live="polite"></p>
+<span id="state" hidden></span>
+<section class="usb" aria-label="C3 AdBlock USB flasher">
+<h1>C3 AdBlock Flasher</h1>
+<div class="firmware">
+<label class="caption" for="firmware-mode">Firmware</label>
+<select id="firmware-mode">
+<option value="reflash">r4 · Firmware-only reflash</option>
+<option value="factory">r4 · Factory install</option>
+</select>
+<p id="firmware-details">Updates C3 AdBlock and keeps saved settings and the installed blocklist.</p>
+<div class="file-row">
+<input id="factory-image" class="file-input" type="file" accept=".bin">
+<label class="file-button" for="factory-image">Choose .bin</label>
+<p id="factory-status" role="status">Select your r4 factory image.</p>
 </div>
-<div class="usb-image"><label for="factory-image">Firmware · r4 · 199,889 domains</label><input id="factory-image" type="file" accept=".bin"></div>
-<p id="factory-status" role="status">Choose your r4 factory image. The file stays in this browser.</p>
-<div class="actions"><button id="usb-reflash" class="primary" disabled>Reflash firmware</button><button id="usb-factory" disabled>Factory install</button></div>
-<p>Reflash keeps settings on compatible C3 AdBlock boards. Factory install replaces firmware, blocklist and saved settings.</p>
-<a href="../">Wi-Fi setup and IP binding guide ↗</a>
-<details class="usb-help"><summary>USB compatibility and recovery</summary><p>Android needs USB host support. Native Espressif USB and supported USB-to-serial bridges depend on Chrome and the phone. For a board that won’t connect, hold BOOT, tap RESET, release BOOT, then retry Identify. Desktop Chrome or Edge is a fallback.</p><pre id="usb-log" aria-label="USB diagnostic log"></pre></details>
+</div>
+<figure class="device" data-stage="ready">
+<div class="orbit" aria-hidden="true"></div>
+<img src="../setup-assets/supermini.webp" alt="ESP32-C3 SuperMini board" width="260" height="324">
+</figure>
+<dl id="usb-board" hidden><div><dt>Chip</dt><dd id="usb-chip"></dd></div><div><dt>Flash</dt><dd id="usb-size"></dd></div><div><dt>Wi-Fi MAC</dt><dd id="usb-mac"></dd></div></dl>
+<p id="usb-idle" role="status">Loading USB tools…</p>
+<div class="actions usb-actions">
+<button id="usb-identify" class="primary" disabled>Identify board</button>
+<button id="usb-disconnect" hidden disabled>Disconnect</button>
+<button id="usb-reflash" class="primary" hidden disabled>Reflash firmware</button>
+<button id="usb-factory" class="primary" hidden disabled>Factory install</button>
+</div>
+<nav><a href="../">Wi-Fi setup ↗</a><details class="usb-help"><summary>USB help</summary><p>Use Android Chrome with a USB OTG data cable. If Chrome cannot connect, hold BOOT, tap RESET, then release BOOT and retry.</p><pre id="usb-log" aria-label="USB diagnostic log"></pre></details></nav>
+<dialog id="usb-dialog" aria-labelledby="usb-stage">
+<div class="usb-progress" data-stage="ready">
+<div class="usb-ring"><output id="usb-percent"></output></div>
+<progress id="usb-progress" class="sr-only" max="100" value="0" aria-labelledby="usb-stage"></progress>
+<h2 id="usb-stage">Ready</h2><p id="usb-status" role="status" aria-live="polite"></p>
+<button id="usb-dismiss" type="button" hidden>Done</button>
+</div>
+</dialog>
+<dialog id="factory-dialog" aria-labelledby="factory-title">
+<form method="dialog" class="usb-progress"><h2 id="factory-title">Factory install</h2>
+<p>This replaces the firmware and blocklist and clears saved Wi-Fi, login, and custom rules.</p>
+<div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="install">Install</button></div></form>
+</dialog>
 </section>
-<script type="module" src="browser-flash.mjs?v=2"></script>
+<script type="module" src="browser-flash.mjs?v=3"></script>
 <details class="legacy"><summary>Windows companion and device inventory</summary>
 <section>
 <h2>USB operations</h2>

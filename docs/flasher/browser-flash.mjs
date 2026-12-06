@@ -1,6 +1,12 @@
 const imageHash = "c531b3b22fa2be5ac26482e5d56ac1ddc45acb9625aa57f57bea5344b463b976";
 const $ = id => document.getElementById(id);
 const pick = $("factory-image");
+const mode = $("firmware-mode");
+const dialog = $("usb-dialog");
+const factoryDialog = $("factory-dialog");
+const dismiss = $("usb-dismiss");
+const board = document.querySelector(".device");
+const ring = document.querySelector(".usb-ring");
 const buttons = ["identify", "disconnect", "reflash", "factory"].map(name => $("usb-" + name));
 const android = /Android/.test(navigator.userAgent);
 const useWebUsb = android || !navigator.serial;
@@ -9,20 +15,34 @@ let requestPort, ESPLoader, Transport, MD5, transport, loader, image, busy = fal
 let log = "";
 
 function stage(key, title, message, percent = null) {
-  $("usb-stage").parentElement.parentElement.dataset.stage = key;
+  document.querySelector(".usb-progress").dataset.stage = key;
+  board.dataset.stage = key;
+  if (key === "ready" || key === "done" || key === "error") {
+    $("usb-idle").textContent = message || title;
+  }
   $("usb-stage").textContent = title;
   $("usb-status").textContent = message;
+  drawProgress(percent, key === "ready");
+}
+
+function drawProgress(percent, idle = false) {
   const bar = $("usb-progress");
   if (percent === null) bar.removeAttribute("value");
   else bar.value = percent;
-  $("usb-percent").value = percent === null || key === "ready" ? "" : percent + "%";
+  ring.toggleAttribute("data-spinning", percent === null);
+  ring.style.setProperty("--arc", (percent ?? 0) / 100 + "turn");
+  $("usb-percent").value = idle ? "" : percent === null ? "…" : percent + "%";
 }
 
 function controls() {
   buttons[0].disabled = busy || !requestPort || Boolean(loader);
   buttons[1].disabled = busy || !loader;
   buttons[2].disabled = buttons[3].disabled = busy || !loader || !image;
-  pick.disabled = busy;
+  buttons[1].hidden = !loader;
+  buttons[2].hidden = mode.value !== "reflash";
+  buttons[3].hidden = mode.value !== "factory";
+  pick.disabled = mode.disabled = busy;
+  dismiss.hidden = busy;
 }
 
 function append(text) {
@@ -52,6 +72,7 @@ async function close(reset) {
 async function run(operation) {
   busy = true;
   controls();
+  if (!dialog.open) dialog.showModal();
   try { await operation(); }
   catch (error) {
     await close(true);
@@ -63,6 +84,15 @@ async function run(operation) {
     controls();
   }
 }
+
+dismiss.onclick = () => dialog.close();
+dialog.addEventListener("cancel", event => { if (busy) event.preventDefault(); });
+mode.onchange = () => {
+  $("firmware-details").textContent = mode.value === "factory"
+    ? "Installs r4 with 199,889 domains and clears saved settings."
+    : "Updates C3 AdBlock and keeps saved settings and the installed blocklist.";
+  controls();
+};
 
 pick.onchange = async () => {
   image = undefined;
@@ -130,8 +160,7 @@ async function write(data, address, title) {
       if (written >= total) stage("verify", "Verifying flash", "Checking the written bytes against the image.");
       else {
         const percent = Math.floor(written * 100 / total);
-        $("usb-progress").value = percent;
-        $("usb-percent").value = percent + "%";
+        drawProgress(percent);
       }
     }
   });
@@ -178,14 +207,18 @@ buttons[2].onclick = () => run(async () => {
 });
 
 buttons[3].onclick = () => {
-  if (!window.confirm("Factory install erases saved Wi-Fi, login and custom rules. Continue?")) return;
+  factoryDialog.returnValue = "";
+  factoryDialog.showModal();
+};
+factoryDialog.addEventListener("close", () => {
+  if (factoryDialog.returnValue !== "install") return;
   run(async () => {
     await write(image, 0, "Writing factory image");
     stage("restart", "Restarting", "Releasing the USB connection.");
     await close(true);
     stage("done", "Factory image verified", "The board was sent a restart. Follow the Wi-Fi setup guide.", 100);
   });
-};
+});
 
 async function initialize() {
   if (!supported) {
@@ -201,7 +234,7 @@ async function initialize() {
     ({ESPLoader, Transport} = esp);
     MD5 = data => cryptoJs.default.MD5(cryptoJs.default.lib.WordArray.create(data)).toString();
     requestPort = useWebUsb ? usb.i.requestUsbSerialPort : () => navigator.serial.requestPort();
-    stage("ready", "Ready to connect", useWebUsb ? "Using Android USB host access." : "Using browser serial access.", 0);
+    stage("ready", "Ready to connect", useWebUsb ? "Connect with a USB OTG data cable." : "Connect the board with a USB data cable.", 0);
   } catch (error) {
     stage("error", "USB tools could not load", error.message, 0);
   }
