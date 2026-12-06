@@ -70,6 +70,28 @@ async function close(reset) {
   }
 }
 
+function isUsbClaimError(error) {
+  return /claimInterface|unable to claim interface/i.test(error.message);
+}
+
+async function identifyPort(port) {
+  for (let attempt = 0; ; attempt++) {
+    transport = new Transport(port);
+    loader = new ESPLoader({transport, baudrate: 115200, terminal: {
+      clean: () => {}, write: append, writeLine: line => append(line + "\n")
+    }});
+    try {
+      await loader.main();
+      return;
+    } catch (error) {
+      if (!useWebUsb || attempt > 0 || !isUsbClaimError(error)) throw error;
+      await close(false);
+      stage("connect", "Retrying USB connection", "Reopening the selected USB device.");
+      append("\nUSB interface claim failed. Reopening once.\n");
+    }
+  }
+}
+
 async function run(operation) {
   if (busy) return;
   busy = true;
@@ -80,8 +102,14 @@ async function run(operation) {
     await close(false);
     $("usb-board").hidden = true;
     const cancelled = error.name === "NotFoundError";
-    stage(cancelled ? "ready" : "error", cancelled ? "USB selection cancelled" : "Operation stopped",
-      cancelled ? "Tap Identify board when you’re ready." : error.message, 0);
+    if (useWebUsb && isUsbClaimError(error)) {
+      append("\n" + error.message + "\n");
+      stage("error", "USB interface unavailable",
+        "Android or another app may be holding the USB interface. Close other USB apps, unplug and reconnect the board, and retry in updated Google Chrome. If the same error returns, use the Windows companion.", 0);
+    } else {
+      stage(cancelled ? "ready" : "error", cancelled ? "USB selection cancelled" : "Operation stopped",
+        cancelled ? "Tap Identify Board when ready." : error.message + " Check the USB connection before retrying.", 0);
+    }
   } finally {
     busy = false;
     controls();
@@ -128,10 +156,13 @@ buttons[0].onclick = () => run(async () => {
   append("");
   stage("connect", "Choose USB device", "Allow Chrome to access your ESP32-C3.");
   const port = await requestPort();
-  transport = new Transport(port);
-  loader = new ESPLoader({transport, baudrate: 115200, terminal: {clean: () => {}, write: append, writeLine: line => append(line + "\n")}});
+  const {usbVendorId, usbProductId} = port.getInfo();
+  if (usbVendorId !== undefined && usbProductId !== undefined) {
+    const id = number => number.toString(16).padStart(4, "0");
+    append("USB device " + id(usbVendorId) + ":" + id(usbProductId) + "\n");
+  }
   stage("identify", "Identifying board", "Reading chip, flash size and MAC.");
-  await loader.main();
+  await identifyPort(port);
   if (loader.chip.CHIP_NAME !== "ESP32-C3") throw new Error("This installer requires an ESP32-C3.");
   if (await loader.detectFlashSize() !== "4MB") throw new Error("This installer requires a detected 4 MB flash chip.");
   $("usb-chip").textContent = loader.chip.CHIP_NAME;
