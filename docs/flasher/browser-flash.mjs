@@ -54,17 +54,16 @@ function controls() {
   flash.textContent = installPlan?.kind === "recovery" ? "Review factory recovery" : "Flash Firmware";
   buttons[0].hidden = Boolean(installPlan);
   pick.disabled = busy;
+  $("manual-boot-option").hidden = busy || Boolean(loader);
   $("usb-manual-boot").disabled = busy || Boolean(loader);
   dismiss.hidden = busy;
 }
 
 function append(text) {
   const output = $("usb-log");
-  const follow = !$("usb-terminal-details").open ||
-    output.scrollHeight - output.scrollTop - output.clientHeight < 24;
+  const follow = output.scrollHeight - output.scrollTop - output.clientHeight < 24;
   log = (log + text).slice(-14000);
   output.textContent = log;
-  $("usb-latest").textContent = log.trim().split(/[\r\n]+/).pop() || "";
   if (follow) output.scrollTop = output.scrollHeight;
 }
 
@@ -196,7 +195,7 @@ buttons[0].onclick = () => run(async () => {
   if (image) showFileStatus();
   if (installPlan.kind === "recovery") {
     stage("identified", "Factory recovery available", installPlan.reason +
-      " For a settings-preserving attempt, use the Windows companion. Factory recovery requires a verified 4 MB image and clears saved data.", 0);
+      " Factory recovery requires a verified 4 MB image and clears saved data.", 0);
     return;
   }
   stage("identified", installPlan.kind === "factory" ? "First install detected" : "Firmware reflash detected",

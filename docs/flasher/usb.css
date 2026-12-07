@@ -17,7 +17,8 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--b
 .device::before{content:"";position:absolute;inset:22%;border-radius:50%;background:var(--accent);opacity:.12;filter:blur(45px);animation:breathe 4s ease-in-out infinite alternate}
 .device img{width:62%;height:auto;z-index:1;filter:drop-shadow(0 9px 12px #0009)}
 .device-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:3}
-.ring-track{stroke:var(--line)}
+.ring-track{stroke:var(--line);animation:ring-pulse 3s ease-in-out infinite}
+.device[data-stage=error] .ring-track,.device[data-stage=done] .ring-track{animation:none}
 .ring-value{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--remaining);transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .25s ease}
 .device[data-spinning] .ring-value{stroke-dasharray:19 81;stroke-dashoffset:0;animation:scan 1.25s linear infinite}
 .device[data-stage=write]::before{animation-duration:.8s;opacity:.26}
@@ -25,42 +26,41 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--b
 .device[data-stage=error]::before{animation:none;opacity:0}
 .device[data-stage=error] .ring-track{stroke:var(--error);opacity:.65}
 .board-status{display:flex;justify-content:center;align-items:center;gap:10px;min-height:30px;text-align:center}
-.board-status output,dd,.terminal pre,#usb-latest{font-family:"JetBrains Mono",ui-monospace,monospace}
+.board-status output,dd,.terminal pre{font-family:"JetBrains Mono",ui-monospace,monospace}
 .board-status output{color:var(--accent);font-weight:700}
 .usb dl{display:flex;justify-content:center;gap:9px 19px;flex-wrap:wrap;margin:8px 0 13px}
 dt,.caption{font-size:.78rem;color:var(--muted)}
 dd{margin:2px 0 0;font-size:.8rem}
-.firmware{margin:12px 0}
-.firmware select{width:100%;margin-top:4px}
-.firmware p{font-size:.8rem}
-.flash-actions{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px}
+.flash-actions{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:stretch}
+.disconnect-button{grid-column:1;display:grid;place-items:center;padding:0;color:var(--muted)}
+.flash-actions .flash-button{grid-column:2}
+.flash-actions .file-button{grid-column:3}
 .firmware-filename,#factory-status{text-align:center;overflow-wrap:anywhere}
 .firmware-filename{color:var(--text);font: .82rem/1.5 ui-monospace,monospace}
 #factory-status{font-size:.78rem}
-.firmware-filename:empty,#factory-status:empty,.board-status:has(output:empty),.usb-actions:has(button[hidden]){display:none}
+.firmware-filename:empty,#factory-status:empty,.board-status:has(output:empty), #usb-log:empty{display:none}
 .file-button{display:grid;place-items:center;padding:0;color:var(--accent)}
 .file-input:disabled + .file-button{opacity:.45;pointer-events:none}
 .file-input,.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .flash-button{width:100%;min-height:48px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.usb-actions{justify-content:center;align-items:start}
-.usb-actions button,.usb-actions a,.usb-actions summary{border:0;background:none;color:var(--muted);font-size:.81rem;padding:10px 7px;min-height:44px;display:inline-flex;align-items:center}
-.usb-help[open]{width:100%}
 summary{color:var(--muted)}
 .legacy{margin-top:16px;font-size:.82rem}
 .legacy section,.board{border-top:1px solid var(--line);padding:10px 0}
 .board small{display:block}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:10rem;overflow:auto}
-.terminal{margin:14px 0;padding:10px 12px;background:#0b1210ed;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px #0004}
-.terminal summary{overflow:hidden;padding:4px 0;min-height:44px}
-#usb-stage{color:var(--accent);font-weight:650}
-#usb-latest{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem}
+.terminal{margin:14px 0;padding:10px 12px;background:#0b1210ed;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px #0004;text-align:center}
+#usb-stage{color:var(--accent);font-weight:650;font-size:.92rem}
+#usb-log{background:var(--bg);border:1px solid var(--line);border-radius:6px;max-height:clamp(120px,24svh,230px);padding:10px;text-align:left;overflow:auto;overscroll-behavior:contain}
+#manual-boot-option{display:block;font-size:.78rem;color:var(--muted);margin:8px auto}
+#usb-dismiss{margin-top:6px}
 .terminal[data-stage=error] #usb-stage{color:var(--error)}
 .terminal p{font-size:.8rem}
 dialog{width:min(calc(100% - 32px),360px);padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
 dialog::backdrop{background:#000a}
 [hidden]{display:none!important}
 @keyframes scan{to{transform:rotate(270deg)}}
+@keyframes ring-pulse{0%,100%{opacity:.45}50%{opacity:1;stroke:var(--accent)}}
 @keyframes breathe{to{opacity:.23}}
 @keyframes success{from{opacity:.4}to{opacity:.12}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

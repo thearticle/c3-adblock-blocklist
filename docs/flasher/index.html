@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>C3 AdBlock / Flash Console</title>
-<link rel="stylesheet" href="usb.css?v=6">
+<link rel="stylesheet" href="usb.css?v=7">
 <main>
 <span id="state" hidden></span>
 <section class="usb" aria-label="C3 AdBlock USB flasher">
@@ -17,10 +17,12 @@
 </figure>
 <div class="board-status"><p id="usb-idle" role="status">Loading USB tools?</p><output id="usb-percent"></output></div>
 <progress id="usb-progress" class="sr-only" max="100" value="0" aria-label="Firmware progress"></progress>
-<dl id="usb-board" hidden><div><dt>Chip</dt><dd id="usb-chip"></dd></div><div><dt>Flash</dt><dd id="usb-size"></dd></div><div><dt>Wi-Fi MAC</dt><dd id="usb-mac"></dd></div></dl>
 <p id="firmware-filename" class="firmware-filename" aria-live="polite"></p>
 <p id="factory-status" role="status"></p>
 <div class="flash-actions">
+<button id="usb-disconnect" class="disconnect-button" type="button" aria-label="Disconnect board" title="Disconnect board" hidden disabled>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8m-5.66-5a8 8 0 1 0 11.32 0"/></svg>
+</button>
 <button id="usb-identify" class="primary flash-button" disabled>Identify Board</button>
 <button id="usb-flash" class="primary flash-button" hidden disabled>Flash Firmware</button>
 <input id="factory-image" class="file-input" type="file" accept=".bin" aria-label="Choose firmware binary">
@@ -28,16 +30,12 @@
 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M12 17v-6 M9 14l3-3 3 3"/></svg>
 </label>
 </div>
-<div class="actions usb-actions"><button id="usb-disconnect" hidden disabled>Disconnect</button></div>
 <aside id="usb-terminal" class="terminal" hidden aria-label="USB terminal">
-<details id="usb-terminal-details">
-<summary><span id="usb-stage">Ready</span><span id="usb-latest"></span></summary>
+<h2 id="usb-stage">Ready</h2>
+<dl id="usb-board" hidden><div><dt>Chip</dt><dd id="usb-chip"></dd></div><div><dt>Flash</dt><dd id="usb-size"></dd></div><div><dt>Wi-Fi MAC</dt><dd id="usb-mac"></dd></div></dl>
 <pre id="usb-log" tabindex="0" aria-label="USB diagnostic log"></pre>
-<p>For manual connection, hold BOOT, tap RST once, then release BOOT before identifying again.</p>
-<label><input type="checkbox" id="usb-manual-boot"> Manual BOOT mode</label>
-<p><a href="c3adblock://dashboard">Open Windows companion</a></p>
-</details>
 <p id="usb-status" role="status"></p>
+<label id="manual-boot-option"><input type="checkbox" id="usb-manual-boot"> Manual BOOT mode</label>
 <button id="usb-dismiss" type="button" hidden>Done</button>
 </aside>
 <dialog id="factory-dialog" aria-labelledby="factory-title">
@@ -46,7 +44,7 @@
 <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="install">Install</button></div></form>
 </dialog>
 </section>
-<script type="module" src="browser-flash.mjs?v=10"></script>
+<script type="module" src="browser-flash.mjs?v=11"></script>
 <details class="legacy" id="local-tools" hidden><summary>Windows companion and device inventory</summary>
 <section>
 <h2>USB operations</h2>
