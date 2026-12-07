@@ -42,7 +42,7 @@ function drawProgress(percent, idle = false) {
 }
 
 function canFlash() {
-  return !busy && loader && installPlan && image && (installPlan.kind !== "factory" || image.factory);
+  return !busy && loader && installPlan && image && (installPlan.kind === "reflash" || image.factory);
 }
 
 function controls() {
@@ -51,6 +51,7 @@ function controls() {
   buttons[1].hidden = !loader;
   flash.hidden = !installPlan;
   flash.disabled = !canFlash();
+  flash.textContent = installPlan?.kind === "recovery" ? "Review factory recovery" : "Flash Firmware";
   buttons[0].hidden = Boolean(installPlan);
   pick.disabled = busy;
   $("usb-manual-boot").disabled = busy || Boolean(loader);
@@ -137,7 +138,7 @@ async function run(operation) {
 dismiss.onclick = () => { terminal.hidden = true; };
 function showFileStatus() {
   $("factory-status").textContent = "Verified ? " + image.label +
-    (installPlan?.kind === "factory" && !image.factory ? " ? This blank board needs a 4 MB factory image." : "");
+    (installPlan && installPlan.kind !== "reflash" && !image.factory ? " ? This board needs a 4 MB factory image." : "");
 }
 
 pick.onchange = async () => {
@@ -156,8 +157,8 @@ pick.onchange = async () => {
       if (!Object.hasOwn(firmwareImages, hash)) throw new Error("The file does not match a verified firmware image.");
       image = {...firmwareImages[hash], bytes};
       showFileStatus();
-      if (installPlan?.kind === "factory" && !image.factory) {
-        stage("identified", "OTA image verified", "Choose a verified 4 MB factory image for this blank board.", 0);
+      if (installPlan && installPlan.kind !== "reflash" && !image.factory) {
+        stage("identified", "OTA image verified", "Choose a verified 4 MB factory image for this board.", 0);
       } else {
         stage("identified", loader ? "Board and file ready" : "Board required",
           loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap Identify Board to connect the ESP32-C3.", 0);
@@ -192,6 +193,11 @@ buttons[0].onclick = () => run(async () => {
   $("usb-board").hidden = false;
   installPlan = await detectInstallPlan();
   if (image) showFileStatus();
+  if (installPlan.kind === "recovery") {
+    stage("identified", "Factory recovery available", installPlan.reason +
+      " For a settings-preserving attempt, use the Windows companion. Factory recovery requires a verified 4 MB image and clears saved data.", 0);
+    return;
+  }
   stage("identified", installPlan.kind === "factory" ? "First install detected" : "Firmware reflash detected",
     installPlan.kind === "factory" && !image?.factory ? "Choose a verified 4 MB factory image." :
       image ? "You can now tap Flash Firmware." : "Choose a verified firmware image.", 0);
@@ -235,16 +241,18 @@ async function detectInstallPlan() {
   if (table.every(byte => byte === 255)) {
     for (const [address, length] of [[0, 0x10000], [0x10000, 4096], [0x160000, 4096], [0x2b0000, 8192]]) {
       const data = await loader.readFlash(address, length);
-      if (data.length !== length || !data.every(byte => byte === 255)) {
-        throw new Error("Flash contains existing data. Use the Windows companion for recovery.");
+      if (data.length !== length) throw new Error("Incomplete flash read. Reconnect the board and retry.");
+      if (!data.every(byte => byte === 255)) {
+        return {kind: "recovery", reason: "The board contains existing flash data."};
       }
     }
     return {kind: "factory"};
   }
   if (await sha256(table) !== partitionHash) {
-    throw new Error("Unrecognized partition layout. Use the Windows companion for recovery.");
+    return {kind: "recovery", reason: "The partition layout is unfamiliar."};
   }
   const ota = await loader.readFlash(0xe000, 8192);
+  if (ota.length !== 8192) throw new Error("Incomplete boot metadata read.");
   const view = new DataView(ota.buffer, ota.byteOffset, ota.byteLength);
   const entries = [0, 4096].map(offset => ({
     offset, seq: view.getUint32(offset, true), state: view.getUint32(offset + 24, true),
@@ -253,12 +261,13 @@ async function detectInstallPlan() {
     .sort((a, b) => b.seq - a.seq);
   const active = entries[0];
   if (!active || entries[1]?.seq === active.seq || active.seq >= 0xfffffffe) {
-    throw new Error("Could not establish the active firmware slot. Use the Windows companion for recovery.");
+    return {kind: "recovery", reason: "The active firmware slot could not be determined."};
   }
   const slots = [0x10000, 0x160000];
   const activeApp = await loader.readFlash(slots[(active.seq - 1) % 2], 0x150000);
+  if (activeApp.length !== 0x150000) throw new Error("Incomplete firmware slot read.");
   if (activeApp[0] !== 0xe9 || !new TextDecoder().decode(activeApp).includes("[c3-adblock] booting")) {
-    throw new Error("The active slot could not be identified as C3 AdBlock.");
+    return {kind: "recovery", reason: "The active slot could not be identified as C3 AdBlock."};
   }
   return {kind: "reflash", active, slots};
 }
@@ -287,12 +296,13 @@ const reflashFirmware = () => run(async () => {
 
 flash.onclick = () => {
   if (!canFlash()) return;
-  if (installPlan.kind !== "factory") { reflashFirmware(); return; }
+  if (installPlan.kind === "reflash") { reflashFirmware(); return; }
+  $("factory-title").textContent = installPlan.kind === "recovery" ? "Confirm factory recovery" : "Factory install";
   factoryDialog.returnValue = "";
   factoryDialog.showModal();
 };
 factoryDialog.addEventListener("close", () => {
-  if (factoryDialog.returnValue !== "install" || !canFlash() || installPlan.kind !== "factory") return;
+  if (factoryDialog.returnValue !== "install" || !canFlash() || installPlan.kind === "reflash") return;
   run(async () => {
     await write(image.bytes, 0, "Writing factory image");
     stage("restart", "Restarting", "Releasing the USB connection.");
