@@ -17,6 +17,7 @@ const flash = $("usb-flash");
 const factoryDialog = $("factory-dialog");
 const dismiss = $("usb-dismiss");
 const board = document.querySelector(".device");
+const artwork = $("usb-board-art");
 const buttons = [$("usb-identify"), $("usb-disconnect")];
 const android = /Android/.test(navigator.userAgent);
 const useWebUsb = android || !navigator.serial;
@@ -53,7 +54,9 @@ function controls() {
   flash.disabled = !canFlash();
   flash.textContent = installPlan?.kind === "recovery" ? "Review factory recovery" : "Flash Firmware";
   buttons[0].hidden = Boolean(installPlan);
-  pick.disabled = busy;
+  board.toggleAttribute("data-interactive", !buttons[0].disabled);
+  pick.hidden = $("firmware-picker").hidden = !installPlan;
+  pick.disabled = busy || !installPlan;
   $("manual-boot-option").hidden = busy || Boolean(loader);
   $("usb-manual-boot").disabled = busy || Boolean(loader);
   dismiss.hidden = busy;
@@ -126,7 +129,7 @@ async function run(operation) {
         "Android or another app may be holding the USB interface. Close other USB apps, unplug and reconnect the board, and retry in updated Google Chrome. If the same error returns, use the Windows companion.", 0);
     } else {
       stage(cancelled ? "ready" : "error", cancelled ? "USB selection cancelled" : "Operation stopped",
-        cancelled ? "Tap Identify Board when ready." : error.message + " Check the USB connection before retrying.", 0);
+        cancelled ? "Tap Identify when ready." : error.message + " Check the USB connection before retrying.", 0);
     }
   } finally {
     busy = false;
@@ -161,7 +164,7 @@ pick.onchange = async () => {
         stage("identified", "OTA image verified", "Choose a verified 4 MB factory image for this board.", 0);
       } else {
         stage("identified", loader ? "Board and file ready" : "Board required",
-          loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap Identify Board to connect the ESP32-C3.", 0);
+          loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap Identify to connect the ESP32-C3.", 0);
       }
     } catch (error) {
       if (pick.files[0] === file) status.textContent = error.message;
@@ -169,6 +172,18 @@ pick.onchange = async () => {
     }
   });
 };
+
+let lastBoardTap;
+artwork.addEventListener("pointerup", event => {
+  if (!event.isPrimary || event.button !== 0 || buttons[0].disabled) return;
+  if (lastBoardTap && event.timeStamp - lastBoardTap.time < 350 &&
+      Math.hypot(event.clientX - lastBoardTap.x, event.clientY - lastBoardTap.y) < 32) {
+    lastBoardTap = undefined;
+    buttons[0].click();
+  } else {
+    lastBoardTap = {time: event.timeStamp, x: event.clientX, y: event.clientY};
+  }
+});
 
 buttons[0].onclick = () => run(async () => {
   $("usb-board").hidden = true;

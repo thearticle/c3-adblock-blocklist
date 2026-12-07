@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>C3 AdBlock / Flash Console</title>
-<link rel="stylesheet" href="usb.css?v=7">
+<link rel="stylesheet" href="usb.css?v=8">
 <main>
 <span id="state" hidden></span>
 <section class="usb" aria-label="C3 AdBlock USB flasher">
@@ -13,7 +13,8 @@
 <circle class="ring-track" cx="140" cy="140" r="132"/>
 <circle class="ring-value" cx="140" cy="140" r="132" pathLength="100"/>
 </svg>
-<img src="../setup-assets/supermini.webp" alt="ESP32-C3 SuperMini board" width="960" height="1218">
+<img id="usb-board-art" src="../setup-assets/supermini.webp" alt="ESP32-C3 SuperMini board" width="960" height="1218">
+<button id="usb-identify" class="identify-trigger" type="button" disabled>Identify</button>
 </figure>
 <div class="board-status"><p id="usb-idle" role="status">Loading USB tools?</p><output id="usb-percent"></output></div>
 <progress id="usb-progress" class="sr-only" max="100" value="0" aria-label="Firmware progress"></progress>
@@ -23,10 +24,9 @@
 <button id="usb-disconnect" class="disconnect-button" type="button" aria-label="Disconnect board" title="Disconnect board" hidden disabled>
 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8m-5.66-5a8 8 0 1 0 11.32 0"/></svg>
 </button>
-<button id="usb-identify" class="primary flash-button" disabled>Identify Board</button>
 <button id="usb-flash" class="primary flash-button" hidden disabled>Flash Firmware</button>
-<input id="factory-image" class="file-input" type="file" accept=".bin" aria-label="Choose firmware binary">
-<label class="file-button" for="factory-image" title="Choose firmware binary">
+<input id="factory-image" class="file-input" type="file" accept=".bin" aria-label="Choose firmware binary" hidden>
+<label id="firmware-picker" class="file-button" for="factory-image" title="Choose firmware binary" hidden>
 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M12 17v-6 M9 14l3-3 3 3"/></svg>
 </label>
 </div>
@@ -44,7 +44,7 @@
 <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="install">Install</button></div></form>
 </dialog>
 </section>
-<script type="module" src="browser-flash.mjs?v=11"></script>
+<script type="module" src="browser-flash.mjs?v=12"></script>
 <details class="legacy" id="local-tools" hidden><summary>Windows companion and device inventory</summary>
 <section>
 <h2>USB operations</h2>
