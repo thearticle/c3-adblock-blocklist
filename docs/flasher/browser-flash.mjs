@@ -145,6 +145,7 @@ pick.onchange = async () => {
   image = undefined;
   controls();
   const file = pick.files[0];
+  $("firmware-filename").textContent = file?.name ?? "";
   const status = $("factory-status");
   if (!file) { status.textContent = ""; return; }
   await run(async () => {

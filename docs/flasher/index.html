@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>C3 AdBlock / Flash Console</title>
-<link rel="stylesheet" href="usb.css?v=5">
+<link rel="stylesheet" href="usb.css?v=6">
 <main>
 <span id="state" hidden></span>
 <section class="usb" aria-label="C3 AdBlock USB flasher">
@@ -18,25 +18,24 @@
 <div class="board-status"><p id="usb-idle" role="status">Loading USB tools?</p><output id="usb-percent"></output></div>
 <progress id="usb-progress" class="sr-only" max="100" value="0" aria-label="Firmware progress"></progress>
 <dl id="usb-board" hidden><div><dt>Chip</dt><dd id="usb-chip"></dd></div><div><dt>Flash</dt><dd id="usb-size"></dd></div><div><dt>Wi-Fi MAC</dt><dd id="usb-mac"></dd></div></dl>
-<div class="firmware">
-<div class="file-row">
-<input id="factory-image" class="file-input" type="file" accept=".bin">
-<label class="file-button" for="factory-image">Choose .bin</label>
+<p id="firmware-filename" class="firmware-filename" aria-live="polite"></p>
 <p id="factory-status" role="status"></p>
-</div>
-</div>
+<div class="flash-actions">
 <button id="usb-identify" class="primary flash-button" disabled>Identify Board</button>
 <button id="usb-flash" class="primary flash-button" hidden disabled>Flash Firmware</button>
-<div class="actions usb-actions">
-
-<button id="usb-disconnect" hidden disabled>Disconnect</button>
-<a href="../">Wi-Fi Setup</a>
-<details class="usb-help"><summary>USB Help</summary><p>Use Android Chrome with a USB OTG data cable. If identification stalls, hold BOOT, tap RST once, then release BOOT. Enable Manual BOOT mode and tap Identify Board again.</p><label><input type="checkbox" id="usb-manual-boot"> Manual BOOT mode</label></details>
+<input id="factory-image" class="file-input" type="file" accept=".bin" aria-label="Choose firmware binary">
+<label class="file-button" for="factory-image" title="Choose firmware binary">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M12 17v-6 M9 14l3-3 3 3"/></svg>
+</label>
 </div>
+<div class="actions usb-actions"><button id="usb-disconnect" hidden disabled>Disconnect</button></div>
 <aside id="usb-terminal" class="terminal" hidden aria-label="USB terminal">
 <details id="usb-terminal-details">
 <summary><span id="usb-stage">Ready</span><span id="usb-latest"></span></summary>
 <pre id="usb-log" tabindex="0" aria-label="USB diagnostic log"></pre>
+<p>For manual connection, hold BOOT, tap RST once, then release BOOT before identifying again.</p>
+<label><input type="checkbox" id="usb-manual-boot"> Manual BOOT mode</label>
+<p><a href="c3adblock://dashboard">Open Windows companion</a></p>
 </details>
 <p id="usb-status" role="status"></p>
 <button id="usb-dismiss" type="button" hidden>Done</button>
@@ -47,8 +46,8 @@
 <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="install">Install</button></div></form>
 </dialog>
 </section>
-<script type="module" src="browser-flash.mjs?v=9"></script>
-<details class="legacy"><summary>Windows companion and device inventory</summary>
+<script type="module" src="browser-flash.mjs?v=10"></script>
+<details class="legacy" id="local-tools" hidden><summary>Windows companion and device inventory</summary>
 <section>
 <h2>USB operations</h2>
 <div id="offline">
@@ -140,6 +139,7 @@ el('file').onchange = async () => {
 }
 const token = new URLSearchParams(location.hash.slice(1)).get('usb')
 if (location.hostname === '127.0.0.1' && token) {
+  el('local-tools').hidden = false
   el('offline').hidden = true
   el('online').hidden = false
   el('state').textContent = 'Local USB'
