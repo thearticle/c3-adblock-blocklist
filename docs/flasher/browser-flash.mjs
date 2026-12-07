@@ -17,7 +17,7 @@ const flash = $("usb-flash");
 const factoryDialog = $("factory-dialog");
 const dismiss = $("usb-dismiss");
 const board = document.querySelector(".device");
-const artwork = $("usb-board-art");
+
 const buttons = [$("usb-identify"), $("usb-disconnect")];
 const android = /Android/.test(navigator.userAgent);
 const useWebUsb = android || !navigator.serial;
@@ -53,7 +53,7 @@ function controls() {
   flash.hidden = !installPlan;
   flash.disabled = !canFlash();
   flash.textContent = installPlan?.kind === "recovery" ? "Review factory recovery" : "Flash Firmware";
-  buttons[0].hidden = Boolean(installPlan);
+  $("board-hint").hidden = buttons[0].disabled;
   board.toggleAttribute("data-interactive", !buttons[0].disabled);
   pick.hidden = $("firmware-picker").hidden = !installPlan;
   pick.disabled = busy || !installPlan;
@@ -129,7 +129,7 @@ async function run(operation) {
         "Android or another app may be holding the USB interface. Close other USB apps, unplug and reconnect the board, and retry in updated Google Chrome. If the same error returns, use the Windows companion.", 0);
     } else {
       stage(cancelled ? "ready" : "error", cancelled ? "USB selection cancelled" : "Operation stopped",
-        cancelled ? "Tap Identify when ready." : error.message + " Check the USB connection before retrying.", 0);
+        cancelled ? "Tap the board three times when ready." : error.message + " Check the USB connection before retrying.", 0);
     }
   } finally {
     busy = false;
@@ -164,7 +164,7 @@ pick.onchange = async () => {
         stage("identified", "OTA image verified", "Choose a verified 4 MB factory image for this board.", 0);
       } else {
         stage("identified", loader ? "Board and file ready" : "Board required",
-          loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap Identify to connect the ESP32-C3.", 0);
+          loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap the board three times to connect the ESP32-C3.", 0);
       }
     } catch (error) {
       if (pick.files[0] === file) status.textContent = error.message;
@@ -173,50 +173,65 @@ pick.onchange = async () => {
   });
 };
 
+let boardTaps = 0;
 let lastBoardTap;
-artwork.addEventListener("pointerup", event => {
+buttons[0].addEventListener("pointerup", event => {
   if (!event.isPrimary || event.button !== 0 || buttons[0].disabled) return;
-  if (lastBoardTap && event.timeStamp - lastBoardTap.time < 350 &&
-      Math.hypot(event.clientX - lastBoardTap.x, event.clientY - lastBoardTap.y) < 32) {
-    lastBoardTap = undefined;
-    buttons[0].click();
-  } else {
-    lastBoardTap = {time: event.timeStamp, x: event.clientX, y: event.clientY};
-  }
+  const consecutive = lastBoardTap && event.timeStamp - lastBoardTap.time < 500 &&
+    Math.hypot(event.clientX - lastBoardTap.x, event.clientY - lastBoardTap.y) < 42;
+  boardTaps = consecutive ? boardTaps + 1 : 1;
+  lastBoardTap = {time: event.timeStamp, x: event.clientX, y: event.clientY};
+  navigator.vibrate?.(boardTaps === 3 ? 28 : 12);
+  if (boardTaps !== 3) return;
+  boardTaps = 0;
+  lastBoardTap = undefined;
+  identifyBoard();
 });
+buttons[0].onclick = event => {
+  if (event.detail === 0) identifyBoard();
+};
 
-buttons[0].onclick = () => run(async () => {
-  $("usb-board").hidden = true;
-  log = "";
-  append("");
-  stage("connect", "Choose USB device", "Allow Chrome to access your ESP32-C3.");
-  const port = await requestPort();
-  const {usbVendorId, usbProductId} = port.getInfo();
-  if (usbVendorId !== undefined && usbProductId !== undefined) {
-    const id = number => number.toString(16).padStart(4, "0");
-    append("USB device " + id(usbVendorId) + ":" + id(usbProductId) + "\n");
+function identifyBoard() {
+  const previousTop = board.getBoundingClientRect().top;
+  const operation = run(async () => {
+    $("usb-board").hidden = true;
+    log = "";
+    append("");
+    stage("connect", "Choose USB device", "Allow Chrome to access your ESP32-C3.");
+    const port = await requestPort();
+    const {usbVendorId, usbProductId} = port.getInfo();
+    if (usbVendorId !== undefined && usbProductId !== undefined) {
+      const id = number => number.toString(16).padStart(4, "0");
+      append("USB device " + id(usbVendorId) + ":" + id(usbProductId) + "\n");
+    }
+    stage("identify", "Identifying board", "Reading chip, flash size and MAC.");
+    const resetMode = $("usb-manual-boot").checked ? "no_reset" :
+      usbVendorId === 0x303a && usbProductId === 0x1001 ? "usb_reset" : "default_reset";
+    await identifyPort(port, resetMode);
+    if (loader.chip.CHIP_NAME !== "ESP32-C3") throw new Error("This installer requires an ESP32-C3.");
+    if (await loader.detectFlashSize() !== "4MB") throw new Error("This installer requires a detected 4 MB flash chip.");
+    $("usb-chip").textContent = loader.chip.CHIP_NAME;
+    $("usb-size").textContent = "4 MB";
+    $("usb-mac").textContent = (await loader.chip.readMac(loader)).toUpperCase();
+    $("usb-board").hidden = false;
+    installPlan = await detectInstallPlan();
+    if (image) showFileStatus();
+    if (installPlan.kind === "recovery") {
+      stage("identified", "Factory recovery available", installPlan.reason +
+        " Factory recovery requires a verified 4 MB image and clears saved data.", 0);
+      return;
+    }
+    stage("identified", installPlan.kind === "factory" ? "First install detected" : "Firmware reflash detected",
+      installPlan.kind === "factory" && !image?.factory ? "Choose a verified 4 MB factory image." :
+        image ? "You can now tap Flash Firmware." : "Choose a verified firmware image.", 0);
+  });
+  const shift = previousTop - board.getBoundingClientRect().top;
+  if (shift && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    board.animate([{transform: "translateY(" + shift + "px)"}, {transform: "translateY(0)"}],
+      {duration: 720, easing: "cubic-bezier(.22,.68,.24,1)"});
   }
-  stage("identify", "Identifying board", "Reading chip, flash size and MAC.");
-  const resetMode = $("usb-manual-boot").checked ? "no_reset" :
-    usbVendorId === 0x303a && usbProductId === 0x1001 ? "usb_reset" : "default_reset";
-  await identifyPort(port, resetMode);
-  if (loader.chip.CHIP_NAME !== "ESP32-C3") throw new Error("This installer requires an ESP32-C3.");
-  if (await loader.detectFlashSize() !== "4MB") throw new Error("This installer requires a detected 4 MB flash chip.");
-  $("usb-chip").textContent = loader.chip.CHIP_NAME;
-  $("usb-size").textContent = "4 MB";
-  $("usb-mac").textContent = (await loader.chip.readMac(loader)).toUpperCase();
-  $("usb-board").hidden = false;
-  installPlan = await detectInstallPlan();
-  if (image) showFileStatus();
-  if (installPlan.kind === "recovery") {
-    stage("identified", "Factory recovery available", installPlan.reason +
-      " Factory recovery requires a verified 4 MB image and clears saved data.", 0);
-    return;
-  }
-  stage("identified", installPlan.kind === "factory" ? "First install detected" : "Firmware reflash detected",
-    installPlan.kind === "factory" && !image?.factory ? "Choose a verified 4 MB factory image." :
-      image ? "You can now tap Flash Firmware." : "Choose a verified firmware image.", 0);
-});
+  return operation;
+}
 
 buttons[1].onclick = () => run(async () => {
   await close(true);
@@ -326,6 +341,31 @@ factoryDialog.addEventListener("close", () => {
   });
 });
 
+const jtagFilter = {vendorId: 0x303a, productId: 0x1001};
+async function usbPortSelector(adapter) {
+  const {UsbSerialPort} = await import("https://unpkg.com/esp-web-tools@10.5.2/dist/web/port-3AmrEwYL.js");
+  let authorized = [];
+  const refresh = async () => {
+    authorized = await navigator.usb.getDevices().catch(() => []);
+  };
+  await refresh();
+  navigator.usb.addEventListener("connect", refresh);
+  navigator.usb.addEventListener("disconnect", event => {
+    authorized = authorized.filter(device => device !== event.device);
+    refresh();
+  });
+  return async () => {
+    const matching = authorized.filter(device => device.vendorId === jtagFilter.vendorId && device.productId === jtagFilter.productId);
+    const device = matching.length === 1 ? matching[0] : await navigator.usb.requestDevice({
+      filters: matching.length > 1 ? [jtagFilter] : [jtagFilter, ...adapter.usbSerialFilters()]
+    });
+    if (!authorized.includes(device)) authorized.push(device);
+    const driver = adapter.findUsbSerialDriver(device);
+    if (!driver) throw new Error("Unsupported USB serial device.");
+    return new UsbSerialPort(device, await driver.load());
+  };
+}
+
 async function initialize() {
   if (!supported) {
     terminal.hidden = false;
@@ -340,7 +380,26 @@ async function initialize() {
     ]);
     ({ESPLoader, Transport} = esp);
     MD5 = data => cryptoJs.default.MD5(cryptoJs.default.lib.WordArray.create(data)).toString();
-    requestPort = useWebUsb ? usb.i.requestUsbSerialPort : () => navigator.serial.requestPort();
+    if (useWebUsb) {
+      requestPort = await usbPortSelector(usb.i);
+    } else {
+      const ports = await navigator.serial.getPorts().catch(() => []);
+      requestPort = () => {
+        const matching = ports.filter(port => {
+          const info = port.getInfo();
+          return info.usbVendorId === jtagFilter.vendorId && info.usbProductId === jtagFilter.productId;
+        });
+        return matching.length === 1 ? matching[0] : navigator.serial.requestPort();
+      };
+      navigator.serial.addEventListener("connect", async () => {
+        const connected = await navigator.serial.getPorts().catch(() => ports);
+        if (connected !== ports) ports.splice(0, ports.length, ...connected);
+      });
+      navigator.serial.addEventListener("disconnect", event => {
+        const index = ports.indexOf(event.target);
+        if (index !== -1) ports.splice(index, 1);
+      });
+    }
     stage("ready", "Ready to connect", useWebUsb ? "Connect with a USB OTG data cable." : "Connect the board with a USB data cable.", 0);
   } catch (error) {
     terminal.hidden = false;

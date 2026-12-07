@@ -19,8 +19,8 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--b
 .device-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:3}
 .ring-track{stroke:var(--line);animation:ring-pulse 3s ease-in-out infinite}
 .device[data-stage=error] .ring-track,.device[data-stage=done] .ring-track{animation:none}
-.ring-value{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--remaining);transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .25s ease}
-.device[data-spinning] .ring-value{stroke-dasharray:19 81;stroke-dashoffset:0;animation:scan 1.25s linear infinite}
+.ring-value{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--remaining);transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .55s ease}
+.device[data-spinning] .ring-value{stroke-dasharray:19 81;stroke-dashoffset:0;animation:scan 2.8s linear infinite}
 .device[data-stage=write]::before{animation-duration:.8s;opacity:.26}
 .device[data-stage=done]::before{animation:success .65s ease-out both}
 .device[data-stage=error]::before{animation:none;opacity:0}
@@ -67,13 +67,15 @@ dialog::backdrop{background:#000a}
 
 .usb{min-height:calc(100svh - max(20px,env(safe-area-inset-top)) - max(22px,env(safe-area-inset-bottom)))}
 .usb:not(:has(.terminal:not([hidden]),#usb-flash:not([hidden]))){display:grid;align-content:center}
-.usb:has(.terminal:not([hidden])) .device{animation:board-enter .28s ease-out}
 .flash-actions:not(:has(button:not([hidden]),.file-button:not([hidden]))){display:none}
-.device:has(.identify-trigger:not([hidden])){margin-bottom:38px}
-.identify-trigger{position:absolute;bottom:-30px;z-index:2;background:var(--bg);color:var(--accent);font-weight:700;min-width:88px}
-.device img{touch-action:manipulation;user-select:none;-webkit-user-drag:none}
-.device[data-interactive] img{cursor:pointer;animation:board-flash 3.6s ease-in-out infinite}
+.device[data-interactive] img{cursor:pointer;animation:board-flash 5s ease-in-out infinite}
 .device[data-spinning] .ring-value{stroke-width:4}
 @keyframes board-flash{0%,100%{opacity:1}45%{opacity:.83}54%{opacity:1}}
-@keyframes board-enter{from{transform:translateY(18px)}to{transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.device[data-interactive] img,.usb:has(.terminal:not([hidden])) .device{animation:none}}
+
+.board-trigger{position:relative;z-index:1;display:grid;place-items:center;width:62%;padding:0;border:0;background:transparent;border-radius:16px;opacity:1!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.board-trigger img{width:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#board-hint{position:absolute;bottom:-37px;margin:0;font-size:.78rem;text-align:center}
+.device:has(#board-hint:not([hidden])){margin-bottom:42px}
+
+.flash-actions:has(.file-button:not([hidden])){animation:controls-arrive .6s ease-out}
+@keyframes controls-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
