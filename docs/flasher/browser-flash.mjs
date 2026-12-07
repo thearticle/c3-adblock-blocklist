@@ -13,6 +13,7 @@ const $ = id => document.getElementById(id);
 const pick = $("factory-image");
 let installPlan;
 const terminal = $("usb-terminal");
+const receipt = $("flash-receipt");
 const flash = $("usb-flash");
 const factoryDialog = $("factory-dialog");
 const terminalScroll = $("usb-terminal-scroll");
@@ -32,16 +33,15 @@ function stage(key, title, message, percent = null) {
   const follow = terminalFollowsOutput();
   $("usb-status").textContent = message;
   if (follow) terminalScroll.scrollTop = terminalScroll.scrollHeight;
-  drawProgress(percent, key === "ready");
+  drawProgress(percent);
 }
 
-function drawProgress(percent, idle = false) {
+function drawProgress(percent) {
   const bar = $("usb-progress");
   if (percent === null) bar.removeAttribute("value");
   else bar.value = percent;
   board.toggleAttribute("data-spinning", percent === null);
   board.style.setProperty("--remaining", 100 - (percent ?? 0));
-  $("usb-percent").value = idle || percent === null || percent === 0 ? "" : percent + "%";
 }
 
 function canFlash() {
@@ -49,13 +49,14 @@ function canFlash() {
 }
 
 function controls() {
-  buttons[0].disabled = busy || !requestPort || Boolean(loader);
-  buttons[1].hidden = terminal.hidden || !requestPort;
+  buttons[0].disabled = busy || (receipt.hidden && (!requestPort || Boolean(loader)));
+  buttons[0].setAttribute("aria-label", receipt.hidden ? "Identify ESP32-C3" : "Return to the flasher");
+  buttons[1].hidden = !installPlan || !loader;
   buttons[1].disabled = busy || buttons[1].hidden;
   flash.hidden = !installPlan;
   flash.disabled = !canFlash();
   flash.textContent = installPlan?.kind === "recovery" ? "Factory recovery available" : "Flash Firmware";
-  board.toggleAttribute("data-interactive", !buttons[0].disabled);
+  board.toggleAttribute("data-interactive", receipt.hidden && !buttons[0].disabled);
   pick.hidden = $("firmware-picker").hidden = !installPlan;
   pick.disabled = busy || !installPlan;
   $("manual-boot-option").hidden = busy || Boolean(loader);
@@ -137,6 +138,7 @@ async function run(operation) {
   } finally {
     busy = false;
     controls();
+    if (!receipt.hidden) buttons[0].focus({preventScroll: true});
   }
 }
 
@@ -178,7 +180,7 @@ pick.onchange = async () => {
 let boardTaps = 0;
 let lastBoardTap;
 buttons[0].addEventListener("pointerup", event => {
-  if (!event.isPrimary || event.button !== 0 || buttons[0].disabled) return;
+  if (!receipt.hidden || !event.isPrimary || event.button !== 0 || buttons[0].disabled) return;
   const consecutive = lastBoardTap && event.timeStamp - lastBoardTap.time < 500 &&
     Math.hypot(event.clientX - lastBoardTap.x, event.clientY - lastBoardTap.y) < 42;
   boardTaps = consecutive ? boardTaps + 1 : 1;
@@ -190,7 +192,7 @@ buttons[0].addEventListener("pointerup", event => {
   identifyBoard();
 });
 buttons[0].onclick = event => {
-  if (event.detail === 0) identifyBoard();
+  if (receipt.hidden && event.detail === 0) identifyBoard();
 };
 
 function identifyBoard() {
@@ -238,15 +240,14 @@ function glideBoardFrom(previousTop) {
   if (shift && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     boardGlide = board.animate(
       [{transform: "translateY(" + shift + "px)"}, {transform: "translateY(0)"}],
-      {duration: 1100, easing: "cubic-bezier(.32,0,.2,1)"}
+      {duration: 460, easing: "cubic-bezier(.22,.61,.36,1)"}
     );
   }
 }
 
-buttons[1].onclick = () => run(async () => {
-  await close(true);
+function resetView() {
   const previousTop = board.getBoundingClientRect().top;
-  const restoreFocus = document.activeElement === buttons[1];
+  receipt.hidden = true;
   image = undefined;
   pick.value = "";
   $("firmware-filename").textContent = "";
@@ -258,10 +259,33 @@ buttons[1].onclick = () => run(async () => {
   stage("ready", "Ready to connect", "", 0);
   controls();
   glideBoardFrom(previousTop);
-  return restoreFocus;
-}).then(restoreFocus => {
+}
+
+buttons[1].onclick = async () => {
+  const restoreFocus = document.activeElement === buttons[1];
+  await run(async () => {
+    await close(true);
+    resetView();
+  });
   if (restoreFocus) buttons[0].focus({preventScroll: true});
+};
+
+document.addEventListener("click", () => {
+  if (receipt.hidden || busy) return;
+  resetView();
+  buttons[0].focus({preventScroll: true});
 });
+
+function showFlashReceipt(restarted) {
+  $("receipt-mac").textContent = $("usb-mac").textContent;
+  $("receipt-firmware").textContent = image.label;
+  $("firmware-filename").textContent = "";
+  $("factory-status").textContent = "";
+  $("receipt-note").textContent = restarted ? "" : "Restart the board manually.";
+  terminal.hidden = true;
+  receipt.hidden = false;
+  stage("done", "Firmware flashed and verified", "", 100);
+}
 
 function otaCrc(bytes) {
   let crc = 0;
@@ -345,7 +369,7 @@ const reflashFirmware = () => run(async () => {
   await reflash();
   stage("restart", "Restarting", "Releasing the USB connection.");
   const restarted = await close(true);
-  stage("done", "Firmware verified", restarted ? "Restart requested. This update writes only firmware and boot metadata." : "Reset unavailable. Restart the board manually.", 100);
+  showFlashReceipt(restarted);
 });
 
 flash.onclick = () => {
@@ -361,7 +385,7 @@ factoryDialog.addEventListener("close", () => {
     await write(image.bytes, 0, "Writing factory image");
     stage("restart", "Restarting", "Releasing the USB connection.");
     const restarted = await close(true);
-    stage("done", "Factory image verified", restarted ? "Restart requested. Follow the Wi-Fi setup guide." : "Reset unavailable. Restart the board manually, then follow the Wi-Fi setup guide.", 100);
+    showFlashReceipt(restarted);
   });
 });
 

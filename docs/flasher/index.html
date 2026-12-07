@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>C3 AdBlock / Flash Console</title>
-<link rel="stylesheet" href="usb.css?v=10">
+<link rel="stylesheet" href="usb.css?v=11">
 <main>
 <span id="state" hidden></span>
 <section class="usb" aria-label="C3 AdBlock USB flasher">
@@ -17,7 +17,7 @@
 <img id="usb-board-art" src="../setup-assets/supermini.webp" alt="ESP32-C3 SuperMini board" width="960" height="1218">
 </button>
 </figure>
-<div class="board-status"><p id="usb-idle" class="sr-only" role="status">Loading USB tools…</p><output id="usb-percent"></output></div>
+<p id="usb-idle" class="sr-only" role="status">Loading USB tools…</p>
 <progress id="usb-progress" class="sr-only" max="100" value="0" aria-label="Firmware progress"></progress>
 <p id="firmware-filename" class="firmware-filename" aria-live="polite"></p>
 <p id="factory-status" role="status"></p>
@@ -40,13 +40,18 @@
 </div>
 <label id="manual-boot-option"><input type="checkbox" id="usb-manual-boot"> Manual BOOT mode</label>
 </aside>
+<blockquote id="flash-receipt" hidden>
+<p><strong>This ESP32-C3 has been flashed and verified.</strong><br>Wi-Fi MAC <code id="receipt-mac"></code><br>Firmware <code id="receipt-firmware"></code></p>
+<p id="receipt-note"></p>
+<p class="caption">Tap anywhere to return.</p>
+</blockquote>
 <dialog id="factory-dialog" aria-labelledby="factory-title">
 <form method="dialog" class="usb-progress"><h2 id="factory-title">Factory install</h2>
 <p>This replaces the firmware and blocklist and clears saved Wi-Fi, login, and custom rules.</p>
 <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="install">Install</button></div></form>
 </dialog>
 </section>
-<script type="module" src="browser-flash.mjs?v=14"></script>
+<script type="module" src="browser-flash.mjs?v=15"></script>
 <details class="legacy" id="local-tools" hidden><summary>Windows companion and device inventory</summary>
 <section>
 <h2>USB operations</h2>
