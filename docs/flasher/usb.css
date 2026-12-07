@@ -13,18 +13,22 @@ button,.file-button,summary{cursor:pointer}
 button:disabled{opacity:.46;cursor:default}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:750}
 :focus-visible,.file-input:focus-visible+label{outline:2px solid var(--accent);outline-offset:3px}
-.device{--remaining:100;position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,348px);aspect-ratio:1;margin:17px auto 8px}
-.device::before{content:"";position:absolute;inset:22%;border-radius:50%;background:var(--accent);opacity:.12;filter:blur(45px);animation:breathe 4s ease-in-out infinite alternate}
+.device{--remaining:100;--ring-color:#8b9592;position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%,348px);aspect-ratio:1;margin:17px auto 8px}
+.device::before{content:"";position:absolute;inset:22%;border-radius:50%;background:var(--ring-color);opacity:.10;filter:blur(45px);animation:breathe 5s ease-in-out infinite alternate;transition:background-color .85s ease}
 .device img{width:62%;height:auto;z-index:1;filter:drop-shadow(0 9px 12px #0009)}
 .device-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:3}
-.ring-track{stroke:var(--line);animation:ring-pulse 3s ease-in-out infinite}
+.ring-track{stroke:var(--ring-color);opacity:.82;transition:stroke .85s ease,opacity .85s ease}
+.device[data-stage=ready] .ring-track{animation:ring-pulse 6s ease-in-out infinite}
+.device[data-stage=identified],.device[data-stage=validate],.device[data-stage=write],.device[data-stage=verify],.device[data-stage=restart]{--ring-color:var(--accent)}
+.device[data-stage=done]{--ring-color:#69adff}
+.device[data-stage=error]{--ring-color:var(--error)}
 .device[data-stage=error] .ring-track,.device[data-stage=done] .ring-track{animation:none}
-.ring-value{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--remaining);transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .55s ease}
-.device[data-spinning] .ring-value{stroke-dasharray:19 81;stroke-dashoffset:0;animation:scan 2.8s linear infinite}
-.device[data-stage=write]::before{animation-duration:.8s;opacity:.26}
-.device[data-stage=done]::before{animation:success .65s ease-out both}
+.ring-value{stroke:var(--ring-color);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--remaining);transform:rotate(-90deg);transform-origin:center;transition:stroke .85s ease,stroke-dashoffset .7s ease-out}
+.device[data-spinning] .ring-value{stroke-dasharray:19 81;stroke-dashoffset:0;animation:scan 4.8s linear infinite}
+.device[data-stage=write]::before{animation-duration:2.4s;opacity:.26}
+.device[data-stage=done]::before{animation:success 1.6s ease-out both}
 .device[data-stage=error]::before{animation:none;opacity:0}
-.device[data-stage=error] .ring-track{stroke:var(--error);opacity:.65}
+.device[data-stage=error] .ring-track{opacity:.82}
 .board-status{display:flex;justify-content:center;align-items:center;gap:10px;min-height:30px;text-align:center}
 .board-status output,dd,.terminal pre{font-family:"JetBrains Mono",ui-monospace,monospace}
 .board-status output{color:var(--accent);font-weight:700}
@@ -51,16 +55,18 @@ summary{color:var(--muted)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:10rem;overflow:auto}
 .terminal{margin:14px 0;padding:10px 12px;background:#0b1210ed;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px #0004;text-align:center}
 #usb-stage{color:var(--accent);font-weight:650;font-size:.92rem}
-#usb-log{background:var(--bg);border:1px solid var(--line);border-radius:6px;max-height:clamp(120px,24svh,230px);padding:10px;text-align:left;overflow:auto;overscroll-behavior:contain}
+#usb-terminal-scroll{background:var(--bg);border:1px solid var(--line);border-radius:6px;max-height:clamp(150px,34svh,360px);padding:10px;text-align:left;overflow:auto;overscroll-behavior:contain}
 #manual-boot-option{display:block;font-size:.78rem;color:var(--muted);margin:8px auto}
-#usb-dismiss{margin-top:6px}
+#usb-log{max-height:none;overflow:visible;margin:0}
+#usb-status:empty{display:none}
+.terminal[data-stage=done] #usb-stage{color:#69adff}
 .terminal[data-stage=error] #usb-stage{color:var(--error)}
 .terminal p{font-size:.8rem}
 dialog{width:min(calc(100% - 32px),360px);padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
 dialog::backdrop{background:#000a}
 [hidden]{display:none!important}
 @keyframes scan{to{transform:rotate(270deg)}}
-@keyframes ring-pulse{0%,100%{opacity:.45}50%{opacity:1;stroke:var(--accent)}}
+@keyframes ring-pulse{0%,100%{opacity:.48}50%{opacity:.82}}
 @keyframes breathe{to{opacity:.23}}
 @keyframes success{from{opacity:.4}to{opacity:.12}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -68,14 +74,12 @@ dialog::backdrop{background:#000a}
 .usb{min-height:calc(100svh - max(20px,env(safe-area-inset-top)) - max(22px,env(safe-area-inset-bottom)))}
 .usb:not(:has(.terminal:not([hidden]),#usb-flash:not([hidden]))){display:grid;align-content:center}
 .flash-actions:not(:has(button:not([hidden]),.file-button:not([hidden]))){display:none}
-.device[data-interactive] img{cursor:pointer;animation:board-flash 5s ease-in-out infinite}
+.device[data-interactive] img{cursor:pointer;animation:board-flash 7s ease-in-out infinite}
 .device[data-spinning] .ring-value{stroke-width:4}
-@keyframes board-flash{0%,100%{opacity:1}45%{opacity:.83}54%{opacity:1}}
+@keyframes board-flash{0%,100%{opacity:1}50%{opacity:.85}}
 
 .board-trigger{position:relative;z-index:1;display:grid;place-items:center;width:62%;padding:0;border:0;background:transparent;border-radius:16px;opacity:1!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .board-trigger img{width:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
-#board-hint{position:absolute;bottom:-37px;margin:0;font-size:.78rem;text-align:center}
-.device:has(#board-hint:not([hidden])){margin-bottom:42px}
 
-.flash-actions:has(.file-button:not([hidden])){animation:controls-arrive .6s ease-out}
+.flash-actions:has(.file-button:not([hidden])){animation:controls-arrive .9s cubic-bezier(.22,.65,.3,1)}
 @keyframes controls-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

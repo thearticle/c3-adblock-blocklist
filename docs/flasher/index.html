@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>C3 AdBlock / Flash Console</title>
-<link rel="stylesheet" href="usb.css?v=9">
+<link rel="stylesheet" href="usb.css?v=10">
 <main>
 <span id="state" hidden></span>
 <section class="usb" aria-label="C3 AdBlock USB flasher">
@@ -13,12 +13,11 @@
 <circle class="ring-track" cx="140" cy="140" r="132"/>
 <circle class="ring-value" cx="140" cy="140" r="132" pathLength="100"/>
 </svg>
-<button id="usb-identify" class="board-trigger" type="button" aria-label="Identify ESP32-C3" aria-describedby="board-hint" disabled>
+<button id="usb-identify" class="board-trigger" type="button" aria-label="Identify ESP32-C3" disabled>
 <img id="usb-board-art" src="../setup-assets/supermini.webp" alt="ESP32-C3 SuperMini board" width="960" height="1218">
 </button>
-<p id="board-hint">Tap the board three times to connect</p>
 </figure>
-<div class="board-status"><p id="usb-idle" role="status">Loading USB tools?</p><output id="usb-percent"></output></div>
+<div class="board-status"><p id="usb-idle" class="sr-only" role="status">Loading USB tools…</p><output id="usb-percent"></output></div>
 <progress id="usb-progress" class="sr-only" max="100" value="0" aria-label="Firmware progress"></progress>
 <p id="firmware-filename" class="firmware-filename" aria-live="polite"></p>
 <p id="factory-status" role="status"></p>
@@ -35,10 +34,11 @@
 <aside id="usb-terminal" class="terminal" hidden aria-label="USB terminal">
 <h2 id="usb-stage">Ready</h2>
 <dl id="usb-board" hidden><div><dt>Chip</dt><dd id="usb-chip"></dd></div><div><dt>Flash</dt><dd id="usb-size"></dd></div><div><dt>Wi-Fi MAC</dt><dd id="usb-mac"></dd></div></dl>
-<pre id="usb-log" tabindex="0" aria-label="USB diagnostic log"></pre>
+<div id="usb-terminal-scroll" tabindex="0" role="region" aria-label="USB diagnostic log">
+<pre id="usb-log"></pre>
 <p id="usb-status" role="status"></p>
+</div>
 <label id="manual-boot-option"><input type="checkbox" id="usb-manual-boot"> Manual BOOT mode</label>
-<button id="usb-dismiss" type="button" hidden>Done</button>
 </aside>
 <dialog id="factory-dialog" aria-labelledby="factory-title">
 <form method="dialog" class="usb-progress"><h2 id="factory-title">Factory install</h2>
@@ -46,7 +46,7 @@
 <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="install">Install</button></div></form>
 </dialog>
 </section>
-<script type="module" src="browser-flash.mjs?v=13"></script>
+<script type="module" src="browser-flash.mjs?v=14"></script>
 <details class="legacy" id="local-tools" hidden><summary>Windows companion and device inventory</summary>
 <section>
 <h2>USB operations</h2>

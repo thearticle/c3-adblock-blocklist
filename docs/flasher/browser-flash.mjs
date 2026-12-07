@@ -15,7 +15,7 @@ let installPlan;
 const terminal = $("usb-terminal");
 const flash = $("usb-flash");
 const factoryDialog = $("factory-dialog");
-const dismiss = $("usb-dismiss");
+const terminalScroll = $("usb-terminal-scroll");
 const board = document.querySelector(".device");
 
 const buttons = [$("usb-identify"), $("usb-disconnect")];
@@ -29,7 +29,9 @@ function stage(key, title, message, percent = null) {
   board.dataset.stage = terminal.dataset.stage = key;
   $("usb-idle").textContent = key === "ready" ? message || title : title;
   $("usb-stage").textContent = title;
+  const follow = terminalFollowsOutput();
   $("usb-status").textContent = message;
+  if (follow) terminalScroll.scrollTop = terminalScroll.scrollHeight;
   drawProgress(percent, key === "ready");
 }
 
@@ -48,26 +50,27 @@ function canFlash() {
 
 function controls() {
   buttons[0].disabled = busy || !requestPort || Boolean(loader);
-  buttons[1].disabled = busy || !loader;
-  buttons[1].hidden = !loader;
+  buttons[1].hidden = terminal.hidden || !requestPort;
+  buttons[1].disabled = busy || buttons[1].hidden;
   flash.hidden = !installPlan;
   flash.disabled = !canFlash();
-  flash.textContent = installPlan?.kind === "recovery" ? "Review factory recovery" : "Flash Firmware";
-  $("board-hint").hidden = buttons[0].disabled;
+  flash.textContent = installPlan?.kind === "recovery" ? "Factory recovery available" : "Flash Firmware";
   board.toggleAttribute("data-interactive", !buttons[0].disabled);
   pick.hidden = $("firmware-picker").hidden = !installPlan;
   pick.disabled = busy || !installPlan;
   $("manual-boot-option").hidden = busy || Boolean(loader);
   $("usb-manual-boot").disabled = busy || Boolean(loader);
-  dismiss.hidden = busy;
+}
+
+function terminalFollowsOutput() {
+  return terminalScroll.scrollHeight - terminalScroll.scrollTop - terminalScroll.clientHeight < 24;
 }
 
 function append(text) {
-  const output = $("usb-log");
-  const follow = output.scrollHeight - output.scrollTop - output.clientHeight < 24;
+  const follow = terminalFollowsOutput();
   log = (log + text).slice(-14000);
-  output.textContent = log;
-  if (follow) output.scrollTop = output.scrollHeight;
+  $("usb-log").textContent = log;
+  if (follow) terminalScroll.scrollTop = terminalScroll.scrollHeight;
 }
 
 async function close(reset) {
@@ -116,9 +119,9 @@ async function identifyPort(port, resetMode) {
 async function run(operation) {
   if (busy) return;
   busy = true;
-  controls();
   terminal.hidden = false;
-  try { await operation(); }
+  controls();
+  try { return await operation(); }
   catch (error) {
     await close(false);
     $("usb-board").hidden = true;
@@ -137,7 +140,6 @@ async function run(operation) {
   }
 }
 
-dismiss.onclick = () => { terminal.hidden = true; };
 function showFileStatus() {
   $("factory-status").textContent = "Verified ? " + image.label +
     (installPlan && installPlan.kind !== "reflash" && !image.factory ? " ? This board needs a 4 MB factory image." : "");
@@ -217,7 +219,7 @@ function identifyBoard() {
     installPlan = await detectInstallPlan();
     if (image) showFileStatus();
     if (installPlan.kind === "recovery") {
-      stage("identified", "Factory recovery available", installPlan.reason +
+      stage("identified", "Board identified", installPlan.reason +
         " Factory recovery requires a verified 4 MB image and clears saved data.", 0);
       return;
     }
@@ -225,18 +227,40 @@ function identifyBoard() {
       installPlan.kind === "factory" && !image?.factory ? "Choose a verified 4 MB factory image." :
         image ? "You can now tap Flash Firmware." : "Choose a verified firmware image.", 0);
   });
+  glideBoardFrom(previousTop);
+  return operation;
+}
+
+let boardGlide;
+function glideBoardFrom(previousTop) {
+  boardGlide?.cancel();
   const shift = previousTop - board.getBoundingClientRect().top;
   if (shift && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    board.animate([{transform: "translateY(" + shift + "px)"}, {transform: "translateY(0)"}],
-      {duration: 720, easing: "cubic-bezier(.22,.68,.24,1)"});
+    boardGlide = board.animate(
+      [{transform: "translateY(" + shift + "px)"}, {transform: "translateY(0)"}],
+      {duration: 1100, easing: "cubic-bezier(.32,0,.2,1)"}
+    );
   }
-  return operation;
 }
 
 buttons[1].onclick = () => run(async () => {
   await close(true);
+  const previousTop = board.getBoundingClientRect().top;
+  const restoreFocus = document.activeElement === buttons[1];
+  image = undefined;
+  pick.value = "";
+  $("firmware-filename").textContent = "";
+  $("factory-status").textContent = "";
   $("usb-board").hidden = true;
+  log = "";
+  append("");
+  terminal.hidden = true;
   stage("ready", "Ready to connect", "", 0);
+  controls();
+  glideBoardFrom(previousTop);
+  return restoreFocus;
+}).then(restoreFocus => {
+  if (restoreFocus) buttons[0].focus({preventScroll: true});
 });
 
 function otaCrc(bytes) {
