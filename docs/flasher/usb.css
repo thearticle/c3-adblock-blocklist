@@ -37,10 +37,9 @@ dd{margin:2px 0 0;font-size:.8rem}
 .disconnect-button{grid-column:1;display:grid;place-items:center;padding:0;color:var(--muted)}
 .flash-actions .flash-button{grid-column:2}
 .flash-actions .file-button{grid-column:3}
-.firmware-filename,#factory-status{text-align:center;overflow-wrap:anywhere}
-.firmware-filename{color:var(--text);font: .82rem/1.5 ui-monospace,monospace}
-#factory-status{font-size:.78rem}
-.firmware-filename:empty,#factory-status:empty,#usb-log:empty{display:none}
+#firmware-filename{display:block;font:600 .72rem/1.35 ui-monospace,monospace;overflow-wrap:anywhere}
+#firmware-filename:empty,#usb-log:empty{display:none}
+.terminal:is([data-stage=write],[data-stage=verify],[data-stage=restart]) :is(#usb-stage,#usb-board){display:none}
 .file-button{display:grid;place-items:center;padding:0;color:var(--accent)}
 .file-input:disabled + .file-button{opacity:.45;pointer-events:none}
 .file-input,.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}

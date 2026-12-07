@@ -55,7 +55,7 @@ function controls() {
   buttons[1].disabled = busy || buttons[1].hidden;
   flash.hidden = !installPlan;
   flash.disabled = !canFlash();
-  flash.textContent = installPlan?.kind === "recovery" ? "Factory recovery available" : "Flash Firmware";
+  $("flash-label").textContent = installPlan?.kind === "recovery" ? "Factory recovery available" : "Flash Firmware";
   board.toggleAttribute("data-interactive", receipt.hidden && !buttons[0].disabled);
   pick.hidden = $("firmware-picker").hidden = !installPlan;
   pick.disabled = busy || !installPlan;
@@ -142,18 +142,12 @@ async function run(operation) {
   }
 }
 
-function showFileStatus() {
-  $("factory-status").textContent = "Verified ? " + image.label +
-    (installPlan && installPlan.kind !== "reflash" && !image.factory ? " ? This board needs a 4 MB factory image." : "");
-}
-
 pick.onchange = async () => {
   image = undefined;
   controls();
   const file = pick.files[0];
   $("firmware-filename").textContent = file?.name ?? "";
-  const status = $("factory-status");
-  if (!file) { status.textContent = ""; return; }
+  if (!file) return;
   await run(async () => {
     stage("validate", "Validating firmware", "Checking the SHA-256 of the selected file.");
     try {
@@ -163,7 +157,6 @@ pick.onchange = async () => {
       if (pick.files[0] !== file) return;
       if (!Object.hasOwn(firmwareImages, hash)) throw new Error("The file does not match a verified firmware image.");
       image = {...firmwareImages[hash], bytes};
-      showFileStatus();
       if (installPlan && installPlan.kind !== "reflash" && !image.factory) {
         stage("identified", "OTA image verified", "Choose a verified 4 MB factory image for this board.", 0);
       } else {
@@ -171,7 +164,6 @@ pick.onchange = async () => {
           loader ? "You can now tap Flash Firmware." : "Firmware file verified. Tap the board three times to connect the ESP32-C3.", 0);
       }
     } catch (error) {
-      if (pick.files[0] === file) status.textContent = error.message;
       stage("error", "Firmware file rejected", error.message, 0);
     }
   });
@@ -219,7 +211,6 @@ function identifyBoard() {
     $("usb-mac").textContent = (await loader.chip.readMac(loader)).toUpperCase();
     $("usb-board").hidden = false;
     installPlan = await detectInstallPlan();
-    if (image) showFileStatus();
     if (installPlan.kind === "recovery") {
       stage("identified", "Board identified", installPlan.reason +
         " Factory recovery requires a verified 4 MB image and clears saved data.", 0);
@@ -251,7 +242,6 @@ function resetView() {
   image = undefined;
   pick.value = "";
   $("firmware-filename").textContent = "";
-  $("factory-status").textContent = "";
   $("usb-board").hidden = true;
   log = "";
   append("");
@@ -280,7 +270,6 @@ function showFlashReceipt(restarted) {
   $("receipt-mac").textContent = $("usb-mac").textContent;
   $("receipt-firmware").textContent = image.label;
   $("firmware-filename").textContent = "";
-  $("factory-status").textContent = "";
   $("receipt-note").textContent = restarted ? "" : "Restart the board manually.";
   terminal.hidden = true;
   receipt.hidden = false;
