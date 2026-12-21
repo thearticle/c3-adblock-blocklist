@@ -20,7 +20,6 @@ advertising-api-eu.amazon.com
 advertising.yahoo.com
 adverty.com
 advice-ads.s3.amazonaws.com
-analytics-sg.tiktok.com
 analytics.s3.amazonaws.com
 analytics.twitter.com
 analyticsengine.s3.amazonaws.com
@@ -76,16 +75,11 @@ insights.hotjar.com
 isnssdk.com
 liftoff.io
 link.rubiconproject.com
-log.byteoversea.com
 mia-placement-server.rubiconproject.com
 micro.rubiconproject.com
 mintegral.com
 mintegral.net
 mobilefuse.com
-mon-csj-maliva-ios.byteoversea.com
-mon-va-useast2a.byteoversea.com
-mon-va.byteoversea.com
-mon.byteoversea.com
 mssl.fwmrm.net
 multiformat.rubiconproject.com
 openx.net

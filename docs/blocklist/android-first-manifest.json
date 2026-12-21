@@ -35,19 +35,11 @@
       "acdn.adnxs.com": [
         "Super Adblock Test"
       ],
-      "ads-api.tiktok.com": [
-        "Turtlecute",
-        "Super Adblock Test"
-      ],
       "ads-api.twitter.com": [
         "Turtlecute",
         "Super Adblock Test"
       ],
       "ads-api.vivo.com": [
-        "Super Adblock Test"
-      ],
-      "ads-sg.tiktok.com": [
-        "Turtlecute",
         "Super Adblock Test"
       ],
       "ads.huawei.com": [
@@ -70,10 +62,6 @@
       "ads.stickyadstv.com": [
         "Super Adblock Test"
       ],
-      "ads.tiktok.com": [
-        "Turtlecute",
-        "Super Adblock Test"
-      ],
       "ads.tremorhub.com": [
         "Super Adblock Test"
       ],
@@ -88,15 +76,7 @@
         "Turtlecute",
         "Super Adblock Test"
       ],
-      "analytics-sg.tiktok.com": [
-        "Turtlecute",
-        "Super Adblock Test"
-      ],
       "analytics.google.com": [
-        "Turtlecute",
-        "Super Adblock Test"
-      ],
-      "analytics.tiktok.com": [
         "Turtlecute",
         "Super Adblock Test"
       ],
@@ -378,24 +358,18 @@
       "ads.vk.com",
       "ads.x.com",
       "an.facebook.com",
-      "business-api.tiktok.com",
       "connect.facebook.net",
       "d.reddit.com",
       "graph.facebook.com",
       "graph.instagram.com",
       "i.instagram.com",
-      "log.byteoversea.com",
-      "mon.tiktokv.com",
       "pixel.quora.com",
       "qevents.quora.com",
       "tr.facebook.com",
       "widgets.pinterest.com"
     ],
     "previously_covered": [
-      "ads-api.tiktok.com",
       "ads-api.twitter.com",
-      "ads-sg.tiktok.com",
-      "ads.tiktok.com",
       "analytics.twitter.com",
       "analytics.x.com",
       "snap.licdn.com"
@@ -478,7 +452,6 @@
       "graph.facebook.com": "Social login, app APIs and embeds",
       "graph.instagram.com": "Social login, app APIs and embeds",
       "i.instagram.com": "Social login, app APIs and embeds",
-      "business-api.tiktok.com": "Social login, app APIs and embeds",
       "widgets.pinterest.com": "Social login, app APIs and embeds",
       "api.onesignal.com": "Push and in-app messaging",
       "cdn.onesignal.com": "Push and in-app messaging",
@@ -619,7 +592,6 @@
     "covered_by_existing_or_parent": 251,
     "excluded": [
       "braze.com",
-      "business-api.tiktok.com",
       "extmaps-api.yandex.net",
       "fingerprintjs.com",
       "g.jwpsrv.com",

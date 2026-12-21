@@ -189,9 +189,6 @@ accesstrade.co.id
 ad.doubleclick.net
 ade.googlesyndication.com
 admintoto.org
-ads-useast2a.tiktok.com
-ads-va.tiktok.com
-ads.in.tiktok.com
 ads.pubmatic.com
 ads30.adcolony.com
 adservice.google.com
